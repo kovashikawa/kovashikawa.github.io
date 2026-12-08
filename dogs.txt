@@ -1,14 +1,29 @@
-dogs.txt
-
-       __
-     /o  \
-    |     \
-     \     \___
-      \         \____
-       \             \___/
-       |\             /|
-       | |           | |
-       |_|           |_|
-
-an italian greyhound. long neck, deep chest, no waist to speak of,
-and a strong preference for the warmest cushion in the room.
+    dNWWKkkx.
+  .NMMMMMMMMW.
+,xNMMMMMMMMNd.
+0MMMMMMMMMMM:
+ '::cWMMMMMMK
+     oMMMMMMM.
+     :MMMMMMMK.
+     :MMMMMMMMM0l,..
+     .MMMMMMMMMMMMMMMMWWNNXKKOkxoc;'.
+      WMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWKxc.
+      xMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMXl
+      0MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMWc
+      KMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMo
+      kMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM'
+      ,MMMMMMMMMMMMMMMMMMMMWk:..  dMMMMMMMMMMMMM.
+       0MMMMMMMMMMMMMMMMWk;        MMMMMMMMMMMMM
+        OMMMMMMMWxkxdo:.          .MMMMMMMMMMMMM
+        'MMMMMMMM                  XMMMMMMMMMMMM
+         MMMkWMM0                   kMMMMNXMMMMM:
+         WMM'KMMx                    :WMMWdMNMMMW,
+         OMM.OMMl                     .0MMMM.,0MMM:
+         dMM.dMM;                       ,WMMc  .OMMW0,
+         cMM cMM'                        ,MMNl. .XMMM0
+         ;MM :MM.                        .MW :OOx;.XMW
+         :MM ,MMd                        oMl       :MX
+         lMc .MMk                     .;cW0        .MN
+         XM. :M0                      ,dd;         :MN
+      kMMW:.cNMd                                  KN0l
+       ,.  0WWN

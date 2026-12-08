@@ -1,15 +1,25 @@
-cats.txt
-
-       /\     /\
-      /  \___/  \
-     (   o   o   )
-     (     ^     )
-      \   '-'   /
-      /         \
-     /           \
-    |    |   |    |
-    |    |   |    |
-     \   |   |   /
-      '--'   '--'
-
-a cat, sitting, waiting for you to leave the keyboard.
+                                          ,kl
+                                .xl,.   .oOOO.
+                                'OOOOOOOOOOOO,
+                                 xOOOOOOOOOOOd
+                                 .OOOOOOOOOOOk
+                                  lOOOOOOOOOc
+                                 .dOOOOOOOOO
+                         .,:loxkOOOOOOOOOOOO,
+                     .:dOOOOOOOOOOOOOOOOOOOOx
+                   ,xOOOOOOOOOOOOOOOOOOOOOOOo
+                 .xOOOOOOOOOOOOOOOOOOOOOOOOd
+                ,OOOOOOOOOOOOOOOOOOOOOOOOd.
+               ;OOOOOOOOOOOOOOOOOOOOOOOO:
+              .OOOOOOOOOOOOOOOOOOOOOOOOc
+              xOOOOOOOOOOOOOOOOOOOOOOOO
+             ;OOOOOOOOOOOOOOOOOOOOOOOOx
+             kOOOOOOOOOOOOOOOOOl..,kOOk
+            dOOOOOOOOOOOOOOOOk.    ;OOO.
+         .cOOOOOOOOOOOOOOOOOk       xOOk'
+      .;dOOOOOOOOOOOOOOOOOOOxll:     cOOOd.
+  ,cdOOOko:'. .,cccccccccccccccc.     .;od.
+:OOOd:.
+OOO'
+.dOo.
+  .ok.
