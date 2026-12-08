@@ -6,3 +6,9 @@ Data Scientist & AI Engineer at FUSE. I build LLM systems and the checks that ke
 - [Posts](https://kovashikawa.com/year-archive/)
 - [Projects](https://kovashikawa.com/projects/)
 - [GitHub](https://github.com/kovashikawa)
+
+## Projects
+
+- [Lowercase Is a Mood, Chrome extension](https://kovashikawa.com/design/projects/lowercase-is-a-mood-chrome-extension/): shows any website in lowercase, one click, saved per site, CSS-only, MIT, no network requests
+- [Lowercase Is a Mood on the Chrome Web Store](https://chromewebstore.google.com/detail/lowercase-is-a-mood/pdbkpobppnhekkcnahnabccppcbmahbe)
+- [no caps alternatives](https://kovashikawa.com/design/projects/no-caps-chrome-extension-alternatives/): what to use now that the no caps extension no longer installs, four options compared
