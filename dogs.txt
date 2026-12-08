@@ -1,0 +1,14 @@
+dogs.txt
+
+       __
+     /o  \
+    |     \
+     \     \___
+      \         \____
+       \             \___/
+       |\             /|
+       | |           | |
+       |_|           |_|
+
+an italian greyhound. long neck, deep chest, no waist to speak of,
+and a strong preference for the warmest cushion in the room.

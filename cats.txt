@@ -1,0 +1,15 @@
+cats.txt
+
+       /\     /\
+      /  \___/  \
+     (   o   o   )
+     (     ^     )
+      \   '-'   /
+      /         \
+     /           \
+    |    |   |    |
+    |    |   |    |
+     \   |   |   /
+      '--'   '--'
+
+a cat, sitting, waiting for you to leave the keyboard.
