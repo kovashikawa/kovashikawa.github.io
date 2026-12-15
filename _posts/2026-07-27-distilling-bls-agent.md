@@ -2,7 +2,7 @@
 title: "The Measurement Was Harder Than the Model"
 excerpt: "I distilled a 1.7B model into a BLS tool-calling agent. Six measurement mistakes in a row, a val-loss trap that was a config bug, a fix that came from changing what the model says rather than how it trains, and a lesson about what happens when your test failures and your usability requirements overlap."
 date: 2026-07-27
-last_modified_at: 2026-07-29
+last_modified_at: 2026-12-15
 categories:
   - ai
   - projects
@@ -72,17 +72,16 @@ The lesson I'd draw is not "be careful." It's that *every one of these bugs
 pushed the number up*. Nobody investigates a pleasant surprise as hard as a
 disappointing one, and that asymmetry is the whole problem.
 
-## Act 2: testing the impossible
+## Act 2: what was I testing?
 
 Fixing the leak exposed a deeper design error.
 
 The split held out whole *concepts*. If "medical care" appeared only in the test
-set, the model was being asked to produce `CUUR0000SAM` having never once seen
-that mapping. Four of eleven scored items were unanswerable by construction.
+set, I was asking for `CUUR0000SAM` without teaching that mapping during
+fine-tuning. Four of eleven scored items fell into that category. A base model
+might already know a code, but that wasn't the question I wanted to answer.
 
-This is a lookup task. `"medical care" → CUUR0000SAM` cannot be derived from
-first principles; it can only be recalled. So the split should hold out
-**phrasings**, not concepts:
+I wanted to know if it could handle new **phrasings** of familiar concepts:
 
 - Every concept contributes at least one phrasing to training
 - Remaining phrasings go to val/test
@@ -114,10 +113,7 @@ disagreed violently:
 
 Stopping at the val-loss minimum would have shipped a 37% model instead of a 91%
 one. I wrote this up as a finding: *val loss is a trap for structured-output
-tasks.* Cross-entropy punishes a confidently-wrong series ID exactly as hard as
-gibberish, while a task evaluator sees a near-miss. I had citations lined up.
-
-It was a config bug.
+tasks.* I had citations lined up. I hadn't even checked which tokens I was scoring.
 
 ## Act 4: disproving my own finding
 
@@ -134,12 +130,13 @@ Every training row carried a ~120-token system prompt, byte-identical across the
 dataset, and a ~19-token tool call. And I was training with prompt loss
 **unmasked**.
 
-**87.7% of every gradient was the model re-predicting a fixed preamble.**
+**About 88% of the tokens were in the prompt.** That includes the question,
+not just the fixed preamble. I originally called this 87.7% of the gradient.
+I hadn't measured gradients. Token counts don't tell me what share of the loss
+or gradient came from the prompt.
 
-That explains all of it. Train loss of 0.027 was never impressive: most of it
-was copying a constant. And validation loss was ~88% a measurement of *preamble
-reproduction*, which is uncorrelated with whether the tool call is right. The two
-curves weren't in tension for any deep reason. One of them was mostly noise.
+I was averaging the loss over a long, mostly repeated prompt and a short call.
+I wanted to see what happened if I scored just the call.
 
 This is documented. Huerta-Enochian and Ko (2024) found a statistically
 significant effect of prompt-loss weight specifically for short-completion data,
@@ -164,7 +161,8 @@ accuracy.
 | best checkpoint available | 90.7% | 88.4% |
 | **penalty for trusting val loss** | **~50 pts** | **1.6 pts** |
 
-The trap was self-inflicted. Mask the prompt and standard practice works fine.
+In the masked sweep the loss minimum lined up with a peak in accuracy.
+I also changed the input format, so this wasn't an isolated test of masking.
 
 Switching to chat-format data to enable masking fixed two other things I had been
 carrying without noticing: Qwen3's chat template emits an empty
@@ -211,14 +209,12 @@ in this project was a *measurement* mistake, not a modelling one:
 2. A metric that scored the easy half of the task
 3. Labels that were confidently wrong
 4. A test that asked for things never taught
-5. A loss dominated by a constant
+5. A loss that included a largely repeated prompt
 6. Single-run numbers with 14 points of spread
 7. Gold labels in a stale format, scoring correct answers as wrong
 
-The model was never the hard part. None of these were visible from the loss
-curve. The first six all made the number look *better* than reality, which is why
-they all survived. The seventh made it look catastrophically worse, and I nearly
-abandoned a good idea because of it.
+The loss curve didn't tell me which of these mistakes I had made. The last
+one made the number look so bad I nearly abandoned a good idea.
 
 ## Act 6: the part hyperparameters couldn't fix
 
@@ -246,24 +242,21 @@ a unique key**. That reframes the problem: not 8,103 codes to memorize, but 400
 well-named items to *look up*. Still 11x more than the 35 I could afford to
 teach, but a completely different kind of problem.
 
-So I built a ~30-line BM25 index over those 400 item names and measured recall of
-the correct series ID on the same 43 held-out questions:
+I measured BM25 on the **32 of 43 questions with a CPI series ID**. The
+index includes the 400 CPI names and five labor series. The other 11 questions
+aren't in this comparison. There's no CPI series to retrieve for a question
+like "What BLS surveys are available?"
 
 | query | recall@1 | recall@5 |
 |---|---|---|
 | oracle (the gold item's own name) | **100%** | 100% |
 | **the raw user question, no model at all** | **84.4%** | **93.8%** |
 
-The first row says the retriever has no ceiling problem: given a decent query it
-is perfect. The second row is the uncomfortable one. Throwing the user's raw
-question at BM25 (no model, no training, no GPU, no adapter) retrieves the
-correct series 84.4% of the time, against 88.4% for the fine-tuned model. Those
-are within noise of each other.
+I originally compared 84.4% with the model's exact match on all 43 questions.
+That was a mistake. BM25 put the right series first on 27 of 32, and in the
+first five on 30 of 32. It didn't have to pick a tool or extract a date.
 
-A week of distillation is currently tied with a text search over 400 strings.
-
-And the two questions raw BM25 misses are precisely the two my fine-tuned model
-gets wrong:
+These are the two misses at **five**, not the only misses at one:
 
 ```
 want  Medical care                          from "Show me healthcare CPI..."
@@ -273,7 +266,7 @@ want  Owners' equivalent rent of primary…   from "What did OER do between…"
 Both are vocabulary gaps: "healthcare" and "OER" don't appear in the official
 item names. So the obvious move is to have the model rewrite the user's words
 into catalog vocabulary and let retrieval do the lookup. Much easier than
-emitting a 13-character code from memory, and it generalizes to all 400 items.
+emitting a 13-character code from memory, if the model can find the right words.
 
 I tested that too, and it does not work yet:
 
@@ -327,16 +320,12 @@ the benefit by changing one thing: **what the model is asked to emit.**
 get_series(series_id="CUUR0000SAF11")   →   get_series(item="Food at home")
 ```
 
-The model names the item; forty lines of code resolve the name to an ID. This
-works only because of the 400-item finding above: item name is a *unique key*
-in that namespace, so the resolution is deterministic, not a guess.
+The model names the item. Within that namespace a complete catalog name
+identifies a single series. That doesn't mean a partial name is safe to use,
+or that a valid name is the one the user meant.
 
-Why it helps is the same reason the failures were what they were. `SAF11` vs
-`SAF1` is a one-character discrimination. *"Food at home"* vs *"Food"* is a
-semantic one, which is the kind of distinction a language model is actually built
-to make. And a name fails *loudly*: `resolve_item` returns `None` for something
-it can't place, where one wrong character in a code silently fetches a different
-series and returns plausible numbers.
+I thought the model would find it easier to distinguish *Food at home* from
+*Food* than `SAF11` from `SAF1`.
 
 Five seeds, same 43 held-out phrasings:
 
@@ -346,26 +335,25 @@ Five seeds, same 43 held-out phrasings:
 | `get_series(item="Food at home")` | 92.1% | 1.3 |
 | **+ hierarchy-aware resolver** | **94.4%** | **1.3** |
 
-**+5.6 points, t = 3.8, p ≈ 0.005**, and seed variance more than halved.
+Changing the target accounted for 3.3 points of the observed difference. The
+resolver added another 2.3. These are differences on the same questions,
+not a significance test for new requests.
 
 {% include bls-progression.html %}
 
-The hierarchy rule is small: when a bare term is a whole-word prefix of several
-catalog entries, prefer the general one: "tobacco prices" means *Tobacco and
-smoking products*, not *Tobacco products other than cigarettes*.
+The old resolver picked the shortest name starting with the words I gave it. I wanted
+"tobacco" to find *Tobacco and smoking products*. I later removed that rule
+and the substring fallback. A short name isn't necessarily a parent category.
 
-The only remaining failures at this point are "healthcare" → *Medical care* and
-"OER" → *Owners' equivalent rent*. Both are vocabulary gaps the resolver cannot
-bridge without knowing which official term the user meant. The alias table was
-the obvious fix, and the obvious problem: both failures are visible from
-reading the test set.
+Two failures kept showing up: "healthcare" and "OER". I had already seen
+both in the test set by the time I started working on aliases.
 
 **And the first run of this experiment reported 23.3%.** A catastrophic
 regression that would have killed the idea. It was a scoring bug: the held-out
 file still stored raw `series_id` while the model now emitted item names, so
 every *correct* answer scored wrong. I caught it because 10 of 43 passed, and
-exactly 10 test items have no series ID. Gold is now rendered by the same
-function that builds training targets, so the two cannot drift again.
+exactly 10 test items have no series ID. I started rendering the expected call with the training formatter. I now
+check that it maps back to the original label independently of the resolver.
 
 That's the second phantom regression in this project. Both times the number said
 "your change broke it" and both times the number was the broken thing.
@@ -388,44 +376,58 @@ The number, same five adapters, model untouched:
 | fine-tuned, item names | 94.4% | 1.3 |
 | + resolver alias table | 96.7% | 1.3 |
 
-The accounting matters. There are roughly 50 aliases in the table: groceries,
-gas, core CPI, airfare, public transport. Against this eval they move nothing;
-its 43 questions don't use that vocabulary. The entire +2.3pp is `healthcare`.
-That alias was added knowing it was one of my two held-out failures.
-
-Which makes it contaminated by the definition this post uses. I reported 94.4%
-as the model's number and put the alias row in a footnote.
+The entire +2.3 points came from `healthcare`. I added the alias knowing it
+was a test failure. I originally put that result in a footnote and treated
+94.4% as clean. By then I had used the same questions to guide earlier
+changes too. Both numbers describe the system on examples I knew.
 
 The tension is that `healthcare` is simultaneously the most obvious synonym a
 real user types and one of my two known test failures. Omitting it from a
 user-facing resolver to protect a benchmark would be absurd. So no option was
 both maximally useful and maximally clean.
 
-What that means more broadly: once you've read your test failures, you can't
-un-read them. The honest options narrow permanently. The stricter path was to
-build the alias table from general domain vocabulary, validate it on the val
-split, and leave test untouched. I didn't do that. I reported both numbers and
-disclosed which one was contaminated. Honest, but not maximally rigorous, and
-the distinction is real.
-
 OER is still failing. The model emits `item="Education and communication"`, a
 hallucination the resolver cannot repair. That is a model error, not a vocabulary
 gap, and an alias does nothing for it.
 
-One item remains genuinely open: enumerate all 400 names in context and let the
-model select from a visible list rather than recall from memory. At 2,274 tokens
-it fits, and it removes the lookup problem entirely for anything the model can
-phrase correctly.
+## What the resolver never saw
+
+I tried three questions with the saved adapter:
+
+- Show me energy CPI from 2023 to 2024.
+- Show me energy CPI in Chicago from 2023 to 2024.
+- Show me energy prices excluding gasoline from 2023 to 2024.
+
+All three produced the same call:
+
+```python
+get_series(item="Energy", start="2023", end="2024")
+```
+
+If I pass `Energy in Chicago` to the old resolver, it silently chooses the
+US average. I can fix that by refusing partial matches. But here the model
+had already dropped Chicago. No change to the lookup table could recover it.
+
+I added an optional check that compares a proposed `get_series` call with the
+original question. It accepts a narrow set of phrasings with a literal CPI
+name and matching years. Otherwise the caller has to ask. It let the first
+question through and stopped the other two. On the original 24 `get_series`
+questions it accepted 14 and referred 10 for confirmation. I used some of
+those phrasings to write the check, so that's a measure of coverage on known
+examples, not a safety guarantee.
+
+I also checked two requests against the live BLS API. For energy and airline
+fares, the MCP results matched the 24 monthly observations I fetched directly
+by ID for each series in 2023 and 2024. That verifies the path for those
+requests. It doesn't validate every answer the model can produce.
 
 ## What I would do differently
 
-**Check your generation ratio before anything else.** If completions are short
-relative to prompts, mask the prompt. Otherwise your loss is mostly measuring
-whether the model can copy a constant, and any conclusion you draw from that
-curve is suspect.
+**Check which tokens contribute to the loss.** On short completions I'd
+compare masked and unmasked runs before trusting a stopping rule.
 
 **Report a distribution, not a run.** Three seeds minimum, five if the difference
-matters. At n=43 with 6 points of seed variance, a single number is close to
+matters. At n=43 with a standard deviation of about 6 points, a single number is close to
 meaningless. If you only rerun the results you dislike, you will systematically
 publish your luckiest draws.
 
@@ -435,24 +437,11 @@ series ID is absent from the catalog, if any example appears twice, if any
 concept is missing from training, or if any label mentions dates its question
 doesn't.
 
-**Split by what the model must actually generalize over.** For a lookup task,
-hold out phrasings. Holding out concepts measures the impossible.
+**Choose the split for the question.** New phrasings and new concepts test
+different things. I only tested the former in the final comparison.
 
-**Ask what you're making the model say, not just how you're training it.** The
-single largest improvement in this project (+5.6 points, variance halved) came
-from changing the output format from an opaque ID to a name, not from any
-hyperparameter. Errors that are one character apart are hard for a language
-model; errors that are semantically apart are easy. And a name can fail loudly
-where a code fails silently.
-
-**Measure the dumb baseline first.** Thirty lines of BM25 over 400 strings scores
-84.4% here. I was five days in before I knew that, and for all five of those days
-I was comparing my results against nothing. If the baseline had come out ahead,
-the right answer would have been to delete the model.
-
-**Be most suspicious of results you like.** Six of the seven bugs above inflated
-my numbers. That is not coincidence: unpleasant surprises get debugged, pleasant
-ones get published.
+**Measure the baseline on the same task.** For search, compare the top ID
+on the same CPI questions. For tool calls, score the function and arguments.
 
 **Once you've read your test failures, you can't un-read them.** The honest
 options narrow. If you're building something that touches items you know failed,
@@ -461,8 +450,22 @@ contamination. Honest, not maximally rigorous. The difference matters.
 
 ## Results
 
-43 held-out phrasings, none seen in training, every referenced concept present.
-Mean over five training seeds, +/- one standard deviation across seeds:
+I reran the saved v10 adapter (seed 0) with the stricter scorer and aliases.
+It got **42 of 43** complete calls right before the optional check. OER was
+the miss. For CPI ID retrieval alone it got **31 of 32**, versus **27 of 32**
+for raw BM25. These are regression checks, not a new blind test.
+
+The expanded set was less flattering. It includes those 43 questions and 33
+more. The adapter picked the right tool on **76 of 76** but got the full call
+right on **62 of 76**. That's just **20 of 33** on the added examples. Asked
+for the energy series by its actual ID, `CUUR0000SA0E`, it named *Education
+and communication*. When I already have the ID, I should skip the model.
+
+The historical results below used the old scorer. I reused the same 43
+phrasings throughout these runs. They were absent from training, but I saw
+failures during development. The fine-tuned rows show means and standard
+deviations across five training seeds. They don't measure uncertainty over
+new questions. That requires a fresh set after freezing the system.
 
 | | tool | entity | exact |
 |---|------|--------|-------|
@@ -470,11 +473,10 @@ Mean over five training seeds, +/- one standard deviation across seeds:
 | fine-tuned, emitting series IDs | 99.1% +/- 1.3 | 89.8% +/- 2.1 | 88.8% +/- 3.0 |
 | **fine-tuned, emitting item names** | **99.1% +/- 1.3** | **94.4% +/- 1.3** | **94.4% +/- 1.3** |
 | &nbsp;&nbsp;+ resolver alias table | 99.1% +/- 1.3 | 96.7% +/- 1.3 | 96.7% +/- 1.3 <sup>†</sup> |
-| raw BM25 over 400 items, no model | -- | -- | 84.4% |
 
-- **tool** — correct function chosen, out of six
-- **entity** — plus the load-bearing argument (series ID / query / survey)
-- **exact** — every argument identical
+- **tool**: correct function chosen, out of six
+- **entity**: plus the load-bearing argument (series ID / query / survey)
+- **exact**: all parsed keyword arguments matched after resolving names
 
 <sup>†</sup> Same five adapters, model untouched. The entire +2.3pp is the
 `healthcare` alias, added knowing it was a held-out failure. See Act 8.
@@ -489,9 +491,6 @@ Worth stating the cost honestly: the config fix took the adapter from 19MB to
 blocks instead of the last 16. So +4.5 points of exact match came with 3.5x the
 adapter size. I did not sweep that tradeoff; rank 8 across all layers might get
 most of the gain at half the size, and I have not checked.
-
-The third row is there because a serious writeup should include the baseline
-that embarrasses it.
 
 One last operational note, learned the annoying way: I ran an evaluation
 concurrently with a training job on the same GPU and got different numbers for
