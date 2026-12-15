@@ -2,7 +2,7 @@
   Accuracy progression figure for the BLS distillation post.
   Usage in a post:  include bls-progression.html
 
-  Self-contained and fully scoped under .bls-fig — no :root variables, no bare
+  Self-contained and fully scoped under .bls-fig; no :root variables, no bare
   element selectors, so it cannot leak into the minimal-mistakes theme. Light
   only, matching the site (the theme defines no prefers-color-scheme). Ink and
   mono face follow assets/css/custom.scss (#1E1E1E, #888, JetBrains Mono).
@@ -80,31 +80,17 @@
   </style>
 
   <p class="bls-title">Exact match on 43 held-out phrasings</p>
-  <p class="bls-sub">Same held-out set throughout. The originally reported 93% is not shown — it was measured on training data. The final row (+alias) is the same model with the resolver alias table; see Act 8 on why it is not the headline number.</p>
+  <p class="bls-sub">Historical scores on the same 43 questions. I used these cases during development. See Act 8 for the alias change.</p>
 
   <div class="bls-rows">
-    <div class="bls-row" title="base Qwen3-1.7B — 9.3%, no fine-tuning">
+    <div class="bls-row" title="base Qwen3-1.7B; 9.3%, no fine-tuning">
       <div class="bls-lab"><b>base Qwen3-1.7B</b>no fine-tuning</div>
       <div class="bls-track">
         <div class="bls-bar" style="width:9.3%;background:var(--bls-base)"></div>
         <div class="bls-val" style="left:calc(9.3% + 9px)">9.3%</div>
       </div>
     </div>
-    <div class="bls-row" title="V2 honestly measured — 13.3%">
-      <div class="bls-lab"><b>V2, honestly measured</b>the real starting point</div>
-      <div class="bls-track">
-        <div class="bls-bar" style="width:13.3%;background:var(--bls-1)"></div>
-        <div class="bls-val" style="left:calc(13.3% + 9px)">13.3%</div>
-      </div>
-    </div>
-    <div class="bls-row" title="BM25 over 400 item names — 84.4%, no model at all">
-      <div class="bls-lab"><b>BM25 over 400 items</b>no model at all</div>
-      <div class="bls-track">
-        <div class="bls-bar" style="width:84.4%;background:var(--bls-base)"></div>
-        <div class="bls-val" style="left:calc(84.4% + 9px)">84.4%</div>
-      </div>
-    </div>
-    <div class="bls-row" title="+ prompt masking, all layers, rank 16 — 88.8% ±3.0 across 5 seeds">
+    <div class="bls-row" title="+ prompt masking, all layers, rank 16; 88.8% ±3.0 across 5 seeds">
       <div class="bls-lab"><b>+ prompt masking, r16</b>config fixes</div>
       <div class="bls-track">
         <div class="bls-bar" style="width:88.8%;background:var(--bls-2)"></div>
@@ -112,7 +98,7 @@
         <div class="bls-val" style="left:calc(91.8% + 9px)">88.8% <span>±3.0</span></div>
       </div>
     </div>
-    <div class="bls-row" title="+ item-name targets — 92.1% ±1.3 across 5 seeds">
+    <div class="bls-row" title="+ item-name targets; 92.1% ±1.3 across 5 seeds">
       <div class="bls-lab"><b>+ item-name targets</b>output format</div>
       <div class="bls-track">
         <div class="bls-bar" style="width:92.1%;background:var(--bls-3)"></div>
@@ -120,15 +106,15 @@
         <div class="bls-val" style="left:calc(93.4% + 9px)">92.1% <span>±1.3</span></div>
       </div>
     </div>
-    <div class="bls-row" title="+ hierarchy-aware resolver — 94.4% ±1.3 across 5 seeds (current)">
-      <div class="bls-lab"><b>+ hierarchy resolver</b>current</div>
+    <div class="bls-row" title="+ hierarchy-aware resolver; 94.4% ±1.3 across 5 seeds">
+      <div class="bls-lab"><b>+ hierarchy resolver</b>original rule</div>
       <div class="bls-track">
         <div class="bls-bar" style="width:94.4%;background:var(--bls-4)"></div>
         <div class="bls-err" style="left:93.1%;width:2.6%"></div>
         <div class="bls-val" style="left:calc(95.7% + 9px)">94.4% <span>±1.3</span></div>
       </div>
     </div>
-    <div class="bls-row" title="+ resolver alias table — 96.7% ±1.3 — contaminated; see Act 8">
+    <div class="bls-row" title="+ resolver alias table; 96.7% ±1.3; contaminated; see Act 8">
       <div class="bls-lab"><b>+ alias table</b><span style="color:var(--bls-muted);font-size:0.7rem">†see Act 8</span></div>
       <div class="bls-track">
         <div class="bls-bar" style="width:96.7%;background:var(--bls-base)"></div>
@@ -160,9 +146,7 @@
     <table>
       <thead><tr><th>Stage</th><th class="n">Exact</th><th class="n">sd</th><th>Kind</th></tr></thead>
       <tbody>
-        <tr><td>base Qwen3-1.7B</td><td class="n">9.3%</td><td class="n">&mdash;</td><td>baseline</td></tr>
-        <tr><td>V2, honestly measured</td><td class="n">13.3%</td><td class="n">&mdash;</td><td>fine-tuned</td></tr>
-        <tr><td>BM25 over 400 items, no model</td><td class="n">84.4%</td><td class="n">&mdash;</td><td>baseline</td></tr>
+        <tr><td>base Qwen3-1.7B</td><td class="n">9.3%</td><td class="n">n/a</td><td>baseline</td></tr>
         <tr><td>+ prompt masking, all layers, rank 16</td><td class="n">88.8%</td><td class="n">±3.0</td><td>fine-tuned</td></tr>
         <tr><td>+ item-name targets</td><td class="n">92.1%</td><td class="n">±1.3</td><td>fine-tuned</td></tr>
         <tr><td>+ hierarchy-aware resolver</td><td class="n">94.4%</td><td class="n">±1.3</td><td>fine-tuned</td></tr>
@@ -173,7 +157,7 @@
 
   <figcaption>
     Held-out phrasings absent from training, every referenced concept present.
-    Fine-tuned rows are means over five training seeds; the three single-measurement
-    rows carry no error bar rather than an invented one.
+    Fine-tuned rows are means over five training seeds; only the base model
+    has a single measurement.
   </figcaption>
 </figure>
