@@ -44,7 +44,7 @@ _Jan 2026 - Present_
 - Built 6 production MCP servers (Klaviyo, SEO, Salesforce, TikTok Ads, LinkedIn Ads, Exa) exposing 30+ analytics tools to LLM agents.
 - Designed a multi-agent ReAct orchestration layer for three research agents: an 8-action loop gated by a complexity classifier, adaptive retry across 9 error classes, and per-datasource circuit breakers.
 - Built a sandboxed executor for LLM-generated analysis code that intercepts hallucinated imports and redirects agents to the real API, so they self-repair instead of failing.
-- Engineered context system across 16 agents (per-API field references, deterministic tool-routing evals) to resolve vocabulary collisions across 12+ MCP servers and cut hallucinated queries.
+- Engineered a context system across 16 agents (per-API field references, deterministic tool-routing evals) to resolve vocabulary collisions across 12+ MCP servers and cut hallucinated queries.
 - Instrumented OpenTelemetry tracing and per-tool credit metering, turning LLM spend into a billable, auditable unit.
 
 
@@ -56,7 +56,7 @@ _Aug 2024 - Jan 2025_
 
 **[JGP Asset Management](https://www.jgp.com.br/en/home/), Macro Data Scientist**  
 _Jan 2021 - Jul 2024_  
-- Sole owner of the LATAM CPI forecasts and their official-source coverage, including the models and macro dashboards behind them. On release days the number sometimes reached the desk an hour ahead of Bloomberg's.
+- Built and maintained the food-inflation forecasting models inside the LATAM CPI work (Python, statsmodels).
 - Engineered resilient pipelines (Python, SQL, Airflow) to ingest and curate macro datasets for trading research.  
 - Developed NLP models to score Brazilian Central Bank communications and integrate sentiment into trading strategies.  
 - Automated data workflows, eliminating manual steps and improving data timeliness.
