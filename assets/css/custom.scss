@@ -695,18 +695,3 @@ body.lc .lc-toggle {
     margin-top: 28px;
   }
 }
-
-/* Sidebar social links rendered as glyph plus name ("GitHub", "LinkedIn",
-   "Twitter"), which just restates the icon. Hide the text visually and keep
-   it in the DOM: the glyphs carry aria-hidden, so deleting the labels would
-   leave each link with no accessible name. Location is a separate element
-   and is unaffected. */
-.author__urls .label {
-  position: absolute !important;
-  clip: rect(1px, 1px, 1px, 1px);
-  height: 1px !important;
-  width: 1px !important;
-  border: 0 !important;
-  overflow: hidden;
-  padding-inline-start: 0 !important;
-}
