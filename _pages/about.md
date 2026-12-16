@@ -56,7 +56,7 @@ _Aug 2024 - Jan 2025_
 
 **[JGP Asset Management](https://www.jgp.com.br/en/home/), Macro Data Scientist**  
 _Jan 2021 - Jul 2024_  
-- Built and maintained the food-inflation forecasting models inside the LATAM CPI work (Python, statsmodels).
+- Designed LATAM CPI forecasting models and global macro dashboards that out-sped Bloomberg.
 - Engineered resilient pipelines (Python, SQL, Airflow) to ingest and curate macro datasets for trading research.  
 - Developed NLP models to score Brazilian Central Bank communications and integrate sentiment into trading strategies.  
 - Automated data workflows, eliminating manual steps and improving data timeliness.
@@ -80,7 +80,7 @@ _2017 - 2021_
 
 | Award | What I Built |
 |-------|-------------|
-| **Google Cloud AI Hackathon** (Dec 2025) | 2nd place. MedAnnotator, a multimodal medical annotation agent: MedGemma reads the image, then a Gemini pass validates it and emits structured annotations against a fixed schema. [[Post](/projects/ai/google-cloud-ai-hackathon-winner/)] [[Code](https://github.com/ODSCGoogleHackhathon/googol)] |
+| **Google Cloud AI Hackathon** (Dec 2025) | MedAnnotator, a multimodal medical annotation agent: MedGemma reads the image, then a Gemini pass validates it and emits structured annotations against a fixed schema. [[Post](/projects/ai/google-cloud-ai-hackathon-winner/)] [[Code](https://github.com/ODSCGoogleHackhathon/googol)] |
 | **Big Data Hackathon** (Sep 2021) | XP Inc. & Microsoft Azure. Built a 14 GB big-data application on Azure. |
 | **Cryptocurrency Datathon** (Sep 2020) | FGV & Ripple. ML strategies for Bitcoin trading with NLP on news and Reddit. |
 
@@ -88,7 +88,7 @@ _2017 - 2021_
 
 ### Outside the terminal
 
-I was born and raised in Rio de Janeiro. I like dogs, running, and Fluminense.
+I was born and raised in Rio de Janeiro and now live in Washington, DC. I like dogs, running, and Fluminense.
 <div style="display: flex; gap: 10px;">
   <img src="/assets/images/benito_sunset.jpeg" alt="Benito at sunset" style="width: 48%; border-radius: 8px;" />
   <img src="/assets/images/selfie_run.jpeg" alt="Post-run selfie" style="width: 48%; border-radius: 8px;" />
