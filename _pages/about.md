@@ -16,6 +16,11 @@ header:
 
 I'm Rafael Kovashikawa. I build LLM systems and the checks that keep their answers honest. At FUSE I work on agents and MCP servers for marketing analytics, and I own the evaluation layer behind Emet, the pipeline that checks what a model says against the data it was given. Before that I did macro and credit data science in Brazilian finance. I trained as an economist at FGV and live in Washington, DC.
 
+<figure style="display: block; margin: 1.5em 0;">
+  <img src="/assets/images/search-central-live-2026.jpg" alt="Speaking on stage at Google Search Central Live Deep Dive Europe 2026, beside a slide reading 'Spot the lie: one Search Console answer, two claims, one is wrong'" style="width: 100%; border-radius: 8px;" />
+  <figcaption style="font-size: 0.85em; margin-top: 0.5em; color: var(--muted, #555555);">Search Central Live Deep Dive Europe, Barcelona, 2026, on deterministic evaluation for AI agents. Photo: Montse Busquets.</figcaption>
+</figure>
+
 I write here about what I'm building and what I'm reading.
 
 ### What I do best
