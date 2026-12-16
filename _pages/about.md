@@ -21,6 +21,11 @@ I'm Rafael Kovashikawa. I build LLM systems and the checks that keep their answe
   <figcaption style="font-size: 0.85em; margin-top: 0.5em; color: var(--muted, #555555);">Search Central Live Deep Dive Europe, Barcelona, 2026, on deterministic evaluation for AI agents. Photo: Montse Busquets.</figcaption>
 </figure>
 
+<div style="display: flex; gap: 10px; margin-bottom: 1.5em;">
+  <img src="/assets/images/benito_sunset.jpeg" alt="Benito at sunset" style="width: 48%; border-radius: 8px;" />
+  <img src="/assets/images/selfie_run.jpeg" alt="Post-run selfie" style="width: 48%; border-radius: 8px;" />
+</div>
+
 I write here about what I'm building and what I'm reading.
 
 ### What I do best
@@ -89,10 +94,6 @@ _2017 - 2021_
 ### Outside the terminal
 
 I was born and raised in Rio de Janeiro and now live in Washington, DC. I like dogs, running, and Fluminense.
-<div style="display: flex; gap: 10px;">
-  <img src="/assets/images/benito_sunset.jpeg" alt="Benito at sunset" style="width: 48%; border-radius: 8px;" />
-  <img src="/assets/images/selfie_run.jpeg" alt="Post-run selfie" style="width: 48%; border-radius: 8px;" />
-</div>
 
 > **Need a hand with AI and data problems?**  
 > Hit me on [LinkedIn](https://www.linkedin.com/in/rkovashikawa/) or open an [issue](https://github.com/kovashikawa/kovashikawa.github.io/issues) and let's chat.
