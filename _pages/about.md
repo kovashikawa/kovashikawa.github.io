@@ -18,7 +18,7 @@ I'm Rafael Kovashikawa. I build LLM systems and the checks that keep their answe
 
 <figure style="display: block; margin: 1.5em 0;">
   <img src="/assets/images/search-central-live-2026.jpg" alt="Speaking on stage at Google Search Central Live Deep Dive Europe 2026, beside a slide reading 'Spot the lie: one Search Console answer, two claims, one is wrong'" style="width: 100%; border-radius: 8px;" />
-  <figcaption style="font-size: 0.85em; margin-top: 0.5em; color: var(--muted, #555555);">Search Central Live Deep Dive Europe, Barcelona, 2026, on deterministic evaluation for AI agents. Photo: Montse Busquets.</figcaption>
+  <figcaption style="margin-top: 0.5em; color: var(--muted, #555555);">Search Central Live Deep Dive Europe, Barcelona, 2026, on deterministic evaluation for AI agents. Photo: Montse Busquets.</figcaption>
 </figure>
 
 <div style="display: flex; gap: 10px; margin-bottom: 1.5em;">
