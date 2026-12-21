@@ -1504,5 +1504,36 @@
         }
       }
     }
+  },
+  {
+    "ts": "2026-11-11T18:20:29Z",
+    "runs": {
+      "desktop": {
+        "scores": {
+          "performance": 83,
+          "accessibility": 98,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "largest-contentful-paint": "1.7\u00a0s",
+          "total-blocking-time": "140\u00a0ms",
+          "cumulative-layout-shift": "0"
+        }
+      },
+      "mobile": {
+        "scores": {
+          "performance": 98,
+          "accessibility": 98,
+          "best-practices": 100,
+          "seo": 100
+        },
+        "metrics": {
+          "largest-contentful-paint": "1.6\u00a0s",
+          "total-blocking-time": "150\u00a0ms",
+          "cumulative-layout-shift": "0"
+        }
+      }
+    }
   }
 ]
