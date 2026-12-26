@@ -96,6 +96,96 @@ theorem assignments_stay_fixed :
     split a (centers afterB) = ([0], [20]) := by
   decide +kernel
 
+/- For left centroids in [0, 4], assignment is stable: 0 and 4
+stay on the left, and 20 stays on the right. -/
+private theorem near_left (x c : Rat) (hx₄ : x ≤ 4)
+    (hc₀ : 0 ≤ c) (hc₄ : c ≤ 4) : sqDist x c ≤ sqDist x 20 := by
+  have h : 0 ≤ (20 - c) * (20 + c - 2 * x) :=
+    Rat.mul_nonneg (by grind) (by grind)
+  unfold sqDist
+  grind
+
+private theorem twenty_goes_right (c : Rat) (hc₄ : c ≤ 4) :
+    sqDist 20 20 < sqDist 20 c := by
+  have h : 0 < (20 - c) * (20 - c) := Rat.mul_pos (by grind) (by grind)
+  unfold sqDist
+  grind
+
+private theorem split_pair (x c : Rat) (hx₄ : x ≤ 4)
+    (hc₀ : 0 ≤ c) (hc₄ : c ≤ 4) : split [x, 20] (c, 20) = ([x], [20]) := by
+  have h₁ := near_left x c hx₄ hc₀ hc₄
+  have h₂ := Rat.not_le.mpr (twenty_goes_right c hc₄)
+  simp [split, List.partition, List.partition.loop, h₁, h₂]
+
+/-- With one point per cluster, both running counts remain one. -/
+private theorem one_point_step (γ c x : Rat) (hx₄ : x ≤ 4)
+    (hc₀ : 0 ≤ c) (hc₄ : c ≤ 4) :
+    emaStep γ (⟨1, c⟩, ⟨1, 20⟩) [x, 20] =
+      (⟨1, γ * c + (1 - γ) * x⟩, ⟨1, 20⟩) := by
+  have hcenters : centers (⟨1, c⟩, ⟨1, 20⟩) = (c, 20) := by
+    simp [centers, Stats.center]
+    grind
+  unfold emaStep
+  rw [hcenters, split_pair x c hx₄ hc₀ hc₄]
+  simp [emaUpdate] <;> grind
+
+private theorem loss_on_left (c : Rat) (hc₀ : 0 ≤ c) (hc₄ : c ≤ 4) :
+    loss points (c, 20) = 8 + 2 * (c - 2)^2 := by
+  have h₀ := near_left 0 c (by decide +kernel) hc₀ hc₄
+  have h₄ := near_left 4 c (by decide +kernel) hc₀ hc₄
+  have h₂₀ := Rat.not_le.mpr (twenty_goes_right c hc₄)
+  simp [loss, points, a, b, Rat.min_def, h₀, h₄, h₂₀]
+  unfold sqDist
+  grind
+
+private theorem ema_centroids_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
+    centers (emaStep γ (emaStep γ start a) b) = (2 + 2 * (1 - γ)^2, 20) ∧
+    centers (emaStep γ (emaStep γ start b) a) = (2 - 2 * (1 - γ)^2, 20) := by
+  have ha : emaStep γ start a = (⟨1, 2 * γ⟩, ⟨1, 20⟩) := by
+    unfold start a
+    rw [one_point_step γ 2 0 (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)]
+    congr 2 <;> grind
+  have hb : emaStep γ start b = (⟨1, 4 - 2 * γ⟩, ⟨1, 20⟩) := by
+    unfold start b
+    rw [one_point_step γ 2 4 (by decide +kernel)
+      (by decide +kernel) (by decide +kernel)]
+    congr 2 <;> grind
+  constructor
+  · rw [ha]
+    unfold b
+    rw [one_point_step γ (2 * γ) 4 (by decide +kernel)
+      (by grind) (by grind)]
+    simp [centers, Stats.center]
+    grind
+  · rw [hb]
+    unfold a
+    rw [one_point_step γ (4 - 2 * γ) 0 (by decide +kernel)
+      (by grind) (by grind)]
+    simp [centers, Stats.center]
+    grind
+
+/-- With these four points and these initial counts, any fixed rational decay
+strictly between zero and one raises the full loss before finalization,
+in either order. The statement uses the same update as the concrete example. -/
+theorem ema_raises_full_loss_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
+    loss points (centers start) < loss points (centers (emaStep γ (emaStep γ start a) b)) ∧
+    loss points (centers start) < loss points (centers (emaStep γ (emaStep γ start b) a)) := by
+  obtain ⟨hab, hba⟩ := ema_centroids_for_fixed_decay γ hγ₀ hγ₁
+  have hdecay : 0 < 1 - γ := by grind
+  have hpos : 0 < (1 - γ)^2 := by
+    have := Rat.mul_pos hdecay hdecay
+    grind
+  have hq : (1 - γ)^2 ≤ 1 := by
+    have h : 0 ≤ γ * (2 - γ) := Rat.mul_nonneg (by grind) (by grind)
+    grind
+  have hstart : loss points (centers start) = 8 := by decide +kernel
+  rw [hab, hba, hstart, loss_on_left _ (by grind) (by grind), loss_on_left _ (by grind) (by grind)]
+  have hp : 0 < (2 * (1 - γ)^2) * (2 * (1 - γ)^2) :=
+    Rat.mul_pos (by grind) (by grind)
+  grind
+
+#print axioms ema_raises_full_loss_for_fixed_decay
 #print axioms lloyd_fixed
 #print axioms ema_batch_order
 #print axioms ema_raises_full_loss
