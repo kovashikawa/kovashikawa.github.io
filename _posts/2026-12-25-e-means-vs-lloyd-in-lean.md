@@ -1,7 +1,7 @@
 ---
 layout: single
 author_profile: true
-title: "e-means vs. Lloyd's k-means, checked in Lean"
+title: "e-means vs. k-means, checked in Lean"
 excerpt: "Lloyd's k-means and e-means target the same loss. A four-point example checked in Lean shows what changes when centroids update after each batch."
 description: "Lloyd's k-means and e-means target the same loss. A four-point example checked in Lean shows what changes when centroids update after each batch."
 date: 2026-12-25
