@@ -65,6 +65,6 @@ That's the part I wanted to learn in Lean: first check the numbers, then leave `
 
 ## Before and after finalization
 
-This is a counterexample for the EMA update, not for the full e-means algorithm. The full method changes `γ` over time, can revive underused clusters, and has a [finalization step](https://arxiv.org/html/2611.09501v2#S4.SS2). By default it uses the mean of the points assigned to each cluster during the last epoch. In this example, that puts the centroids back at `(2, 20)` in either order, which the Lean file checks too.
+This is a counterexample for the EMA update, not for the full e-means algorithm. The full method changes `γ` over time, can revive underused clusters, and has a [finalization step](https://arxiv.org/html/2611.09501v2#S4.SS2). By default it uses the mean of the points assigned to each cluster during the last epoch. For the worked example with `γ = 1/2`, Lean checks that this puts the centroids back at `(2, 20)` in either order.
 
-Lloyd's guarantee says one pass can't raise the training loss. The Lean proof shows why the EMA update doesn't inherit that guarantee. Neither tells me which run reaches a given loss on held-out data first.
+Lloyd's guarantee says one pass can't raise the training loss. The Lean proof shows that the EMA update doesn't inherit that guarantee. Neither tells me which run reaches a given loss on held-out data first.
