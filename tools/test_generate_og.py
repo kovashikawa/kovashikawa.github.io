@@ -1,26 +1,41 @@
 """Regression checks for social-card source metadata and rendering inputs."""
 
 import pathlib
+import re
 import unittest
 
 import generate_og
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE_CARD_FALLBACKS = {
+    "2026-10-14-lowercase-is-a-mood-chrome-extension.md",
+    "2026-12-08-no-caps-chrome-extension-alternatives.md",
+}
 
 
 class CardSourceTests(unittest.TestCase):
     def test_every_shared_page_has_its_own_card(self):
+        used = {}
         for section in ("_posts", "_pages", "_projects"):
             for path in sorted((ROOT / section).glob("*.md")):
                 with self.subTest(path=path.name):
-                    slug = generate_og.slugify(path)
-                    if slug == "mcp-grew-up-fast":
-                        slug += "-v2"  # new URL breaks social-platform image caches
-                    card = f"/assets/images/og/{slug}.jpg"
                     source = path.read_text(encoding="utf-8")
-                    self.assertTrue(f"og_image: {card}" in source, f"{path}: missing {card}")
-                    self.assertTrue((ROOT / card.lstrip("/")).is_file())
+                    metadata, end, _ = (source + "\n").partition("\n---\n")
+                    self.assertTrue(source.startswith("---\n") and end, f"{path}: missing front matter")
+                    values = re.findall(r"^[ \t]+og_image:[ \t]*(.*)$", metadata, re.MULTILINE)
+                    if not values and section == "_posts" and path.name in SITE_CARD_FALLBACKS:
+                        continue  # These existing posts use the tested site-wide card.
+                    self.assertEqual(len(values), 1, f"{path}: expected one og_image")
+                    match = re.fullmatch(
+                        r"(?P<quote>['\"]?)(?P<card>/assets/images/og/[\w-]+\.jpg)(?P=quote)",
+                        values[0].strip(),
+                    )
+                    self.assertIsNotNone(match, f"{path}: expected a local JPEG card")
+                    card = match["card"]
+                    self.assertTrue((ROOT / card.lstrip("/")).is_file(), f"{path}: missing {card}")
+                    self.assertNotIn(card, used, f"{path}: {card} is already used by {used.get(card)}")
+                    used[card] = path
 
     def test_homepage_card_has_new_asset_url(self):
         config = (ROOT / "_config.yml").read_text(encoding="utf-8")

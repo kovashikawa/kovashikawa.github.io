@@ -5,7 +5,6 @@ read_time: true
 excerpt: "favicon is a small icon that appears next to your site’s title in browser tabs"
 categories: [front]
 tags: [dogs, benito, portfolio, favicon]
-share: true
 toc: true
 header:
   og_image: /assets/images/og/favicon-how-to.jpg

@@ -4,7 +4,7 @@
   <ul class="social-icons">
     {% if site.footer.links %}
       {% for link in site.footer.links %}
-        {% if link.url %}
+        {% if link.url and link.label != "Threads" %}
           <li><a href="{{ link.url }}" rel="nofollow noopener noreferrer" aria-label="{{ link.label | escape_once | strip }}"><i class="{{ link.icon | default: 'fas fa-link' }}" aria-hidden="true"></i></a></li>
         {% endif %}
       {% endfor %}
