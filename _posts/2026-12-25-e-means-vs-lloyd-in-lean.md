@@ -19,26 +19,26 @@ toc: false
 
 In [my first post on e-means](/ai/e-means-k-means-worth-another-look/), I focused on how many passes it takes to reach the same loss as Lloyd's k-means and how Jevons paradox is moving some of the recent AI progress.
 
-As I'm learning Lean, I started with a difference I could check by hand. A pass of full-batch k-means can't raise the training loss. Does the update in e-means have the same guarantee? This is a fun formal verification exercise.
+As I'm learning Lean, I started with a difference I could check by hand. A pass of Lloyd's algorithm, the full-batch version of k-means, can't raise the training loss. Does the update in e-means have the same guarantee? This is a fun formal verification exercise.
 
 ## What each update sees
 
 Both methods choose `k` centers, called centroids, to make points close to their nearest center. The loss is the sum of those squared distances. The paper reports the mean instead, but dividing by the same number of points doesn't change the comparison.
 
-The full-batch update has two steps. First, assign every point to its nearest centroid. Then replace each nonempty cluster's centroid with the mean of its assigned points. The mean minimizes squared error for those assignments, and reassigning to the nearest new centroid can't make that error worse. That's why the total training loss can't go up, assuming empty centroids are left alone.
+The full-batch update assigns every point to its nearest centroid before moving any of the centroids. Then it replaces each nonempty cluster's centroid with the mean of its assigned points. The mean minimizes squared error for those assignments, and reassigning to the nearest new centroid can't make that error worse. That's why the total training loss can't go up, assuming empty centroids are left alone.
 
 The [e-means update](https://arxiv.org/html/2611.09501v2#S4.SS1) assigns one batch at a time, using the centroids it has at that moment. For each cluster, it keeps a running count and sum. On each update, it gives the old count and sum weight `γ` and the new batch's contributions weight `1 - γ`. The new centroid is the running sum divided by the running count. That's an exponential moving average (EMA) of counts and sums, not an average of the batch centroids. A batch that sends more points to a cluster has more influence on its center, all else equal.
 
 ## Same points, different order
 
-I start with four points, `0, 4, 20, 20`, and choose centroids that full-batch k-means would leave alone. The first two points average to `2`, and the other two are already at `20`, so the starting centroids are `(2, 20)`.
+I start with four points, `0, 4, 20, 20`, and choose centroids that the full-batch update would leave alone. The first two points average to `2`, and the other two are already at `20`, so the starting centroids are `(2, 20)`.
 
 For the EMA update, split the same points into batches `A = [0, 20]` and `B = [4, 20]`. The paper starts the running counts near zero and varies `γ`. To keep the arithmetic simple, start each count at `1`, set the sums to match the starting centroids, and use `γ = 1/2` for both batches. Each batch contributes one point per cluster, so the counts stay at `1`. The left centroid moves halfway toward `0` or `4` each time. The right centroid stays at `20`.
 
 | Update | Left centroid after first batch | Final left centroid | Full squared error |
 | --- | ---: | ---: | ---: |
 | Start | | 2 | 8 |
-| Full batch, one pass | | 2 | 8 |
+| Lloyd, one pass | | 2 | 8 |
 | EMA, A then B | 1 | 5/2 | 17/2 |
 | EMA, B then A | 3 | 3/2 | 17/2 |
 
@@ -51,7 +51,7 @@ No point switches clusters here. The weighting alone is enough to move the centr
 
 ## Checking the example in Lean
 
-Lean is a programming language and a proof assistant. Here the program defines the two updates and the loss, using exact fractions rather than floating-point numbers. The theorem says what I want to check about those definitions:
+[Lean](https://lean-lang.org/doc/reference/latest/Introduction/) is a programming language and a proof assistant. Here the program defines the two updates and the loss, using exact fractions rather than floating-point numbers. The theorem says what I want to check about those definitions:
 
 ```lean
 theorem ema_raises_full_loss :
