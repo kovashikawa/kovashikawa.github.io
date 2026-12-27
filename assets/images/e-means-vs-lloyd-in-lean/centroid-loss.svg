@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240" role="img" aria-labelledby="title desc">
+  <title id="title">Total training loss versus left centroid</title>
+  <desc id="desc">With the right centroid fixed at 20, loss is 8 plus twice the square of the left centroid's distance from 2. The start is (2, 8). B then A finishes at (1.5, 8.5), and A then B at (2.5, 8.5).</desc>
+  <rect width="480" height="240" fill="#fefefe"/>
+  <!-- x = 52 + 201.5(c - 1); y = 172 - 72(loss - 8). -->
+  <path d="M52 28V185H455 M47 28H52 M47 136H52 M47 172H52 M152.75 185v5 M253.5 185v5 M354.25 185v5" fill="none" stroke="#888888"/>
+  <path d="M52 136H354.25" stroke="#888888" stroke-dasharray="3 5" fill="none"/>
+  <path d="M52 28Q152.75 172 253.5 172Q354.25 172 455 28" stroke="#1e1e1e" stroke-width="2.25" fill="none"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#555555">
+    <text x="16" y="18">Total loss</text>
+    <g text-anchor="end">
+      <text x="42" y="33">10</text>
+      <text x="42" y="141">8.5</text>
+      <text x="42" y="177">8</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="152.75" y="209">1.5</text>
+      <text x="253.5" y="209">2</text>
+      <text x="354.25" y="209">2.5</text>
+      <text x="253.5" y="230">Left centroid</text>
+    </g>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="600" text-anchor="middle" fill="#1e1e1e">
+    <text x="167" y="106">B then A</text>
+    <text x="340" y="106">A then B</text>
+    <text x="253.5" y="153">Start</text>
+  </g>
+  <g fill="#2a78d6" stroke="#fefefe" stroke-width="1.5">
+    <circle id="b-then-a" cx="152.75" cy="136" r="5.3"/>
+    <circle id="a-then-b" cx="354.25" cy="136" r="5.3"/>
+  </g>
+  <circle id="start" cx="253.5" cy="172" r="4.8" fill="#1e1e1e" stroke="#fefefe" stroke-width="1.5"/>
+</svg>

@@ -165,12 +165,11 @@ private theorem ema_centroids_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ�
     simp [centers, Stats.center]
     grind
 
-/-- With these four points and these initial counts, any fixed rational decay
-strictly between zero and one raises the full loss before finalization,
-in either order. The statement uses the same update as the concrete example. -/
-theorem ema_raises_full_loss_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
-    loss points (centers start) < loss points (centers (emaStep γ (emaStep γ start a) b)) ∧
-    loss points (centers start) < loss points (centers (emaStep γ (emaStep γ start b) a)) := by
+/-- For the four-point example, both batch orders give the same exact full
+loss before finalization, despite ending at different centroids. -/
+theorem ema_exact_final_loss_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
+    loss points (centers (emaStep γ (emaStep γ start a) b)) = 8 + 8 * (1 - γ)^4 ∧
+    loss points (centers (emaStep γ (emaStep γ start b) a)) = 8 + 8 * (1 - γ)^4 := by
   obtain ⟨hab, hba⟩ := ema_centroids_for_fixed_decay γ hγ₀ hγ₁
   have hdecay : 0 < 1 - γ := by grind
   have hpos : 0 < (1 - γ)^2 := by
@@ -179,12 +178,23 @@ theorem ema_raises_full_loss_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ�
   have hq : (1 - γ)^2 ≤ 1 := by
     have h : 0 ≤ γ * (2 - γ) := Rat.mul_nonneg (by grind) (by grind)
     grind
-  have hstart : loss points (centers start) = 8 := by decide +kernel
-  rw [hab, hba, hstart, loss_on_left _ (by grind) (by grind), loss_on_left _ (by grind) (by grind)]
-  have hp : 0 < (2 * (1 - γ)^2) * (2 * (1 - γ)^2) :=
-    Rat.mul_pos (by grind) (by grind)
+  rw [hab, hba, loss_on_left _ (by grind) (by grind), loss_on_left _ (by grind) (by grind)]
   grind
 
+/-- With these points and initial counts, any fixed rational decay strictly
+between zero and one raises the full loss in either order before finalization. -/
+theorem ema_raises_full_loss_for_fixed_decay (γ : Rat) (hγ₀ : 0 < γ) (hγ₁ : γ < 1) :
+    loss points (centers start) < loss points (centers (emaStep γ (emaStep γ start a) b)) ∧
+    loss points (centers start) < loss points (centers (emaStep γ (emaStep γ start b) a)) := by
+  obtain ⟨hab, hba⟩ := ema_exact_final_loss_for_fixed_decay γ hγ₀ hγ₁
+  have hstart : loss points (centers start) = 8 := by decide +kernel
+  have hdecay : 0 < 1 - γ := by grind
+  have hsquare := Rat.mul_pos hdecay hdecay
+  have hfourth := Rat.mul_pos hsquare hsquare
+  rw [hab, hba, hstart]
+  grind
+
+#print axioms ema_exact_final_loss_for_fixed_decay
 #print axioms ema_raises_full_loss_for_fixed_decay
 #print axioms lloyd_fixed
 #print axioms ema_batch_order
