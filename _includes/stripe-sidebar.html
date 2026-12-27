@@ -35,6 +35,7 @@
         </div>
         {% endif %}
 
+        {% unless page.collection == 'posts' %}
         <div class="metadata-group share-section">
             <div class="metadata-label">SHARE</div>
             <div class="share-buttons">
@@ -52,6 +53,7 @@
                         aria-hidden="true"></i></a>
             </div>
         </div>
+        {% endunless %}
 
     </div>
 </div>
