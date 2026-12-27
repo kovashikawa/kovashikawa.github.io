@@ -13,7 +13,7 @@ tags:
   - e-means
   - lean
 header:
-  og_image: /assets/images/og/e-means-vs-lloyd-in-lean.jpg
+  og_image: /assets/images/og/e-means-vs-lloyd-in-lean-plot.jpg
 toc: false
 ---
 
