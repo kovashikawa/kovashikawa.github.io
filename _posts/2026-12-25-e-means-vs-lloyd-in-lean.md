@@ -23,7 +23,7 @@ As I'm learning Lean, I started with a difference I could check by hand. A pass 
 
 ## What each update sees
 
-Both methods choose `k` centers, called centroids, to make points close to their nearest center. The loss is the sum of those squared distances. The paper reports the mean instead, but dividing by the same number of points doesn't change the comparison.
+Both methods choose `k` centers, called centroids, to minimize the sum of squared distances from each point to its nearest centroid. The paper reports the mean instead, but dividing by the same number of points doesn't change the comparison.
 
 The full-batch update assigns every point to its nearest centroid before moving any of the centroids. Then it replaces each nonempty cluster's centroid with the mean of its assigned points. The mean minimizes squared error for those assignments, and reassigning to the nearest new centroid can't make that error worse. That's why the total training loss can't go up, assuming empty centroids are left alone.
 
@@ -35,16 +35,16 @@ I start with four points, `0, 4, 20, 20`, and choose centroids that the full-bat
 
 For the EMA update, split the same points into batches `A = [0, 20]` and `B = [4, 20]`. The paper starts the running counts near zero and varies `γ`. To keep the arithmetic simple, start each count at `1`, set the sums to match the starting centroids, and use `γ = 1/2` for both batches. Each batch contributes one point per cluster, so the counts stay at `1`. The left centroid moves halfway toward `0` or `4` each time. The right centroid stays at `20`.
 
-| Update | Left centroid after first batch | Final left centroid | Full squared error |
+| Update | Left centroid after first batch | Final left centroid | Total loss |
 | --- | ---: | ---: | ---: |
 | Start | | 2 | 8 |
 | Lloyd, one pass | | 2 | 8 |
-| EMA, A then B | 1 | 5/2 | 17/2 |
-| EMA, B then A | 3 | 3/2 | 17/2 |
+| EMA, A then B | 1 | 2.5 | 8.5 |
+| EMA, B then A | 3 | 1.5 | 8.5 |
 
 <figure style="max-width: 480px;">
-  <img src="{{ '/assets/images/e-means-vs-lloyd-in-lean/centroid-loss.svg' | relative_url }}" alt="Parabola of total training loss. The start is at left centroid 2 with loss 8. B then A ends at 1.5, and A then B ends at 2.5, both with loss 8.5." width="480" height="240" />
-  <figcaption>At γ = 1/2, reversing the batches moves the left centroid to the opposite side of the mean. Both orders raise the total loss from 8 to 8.5.</figcaption>
+  <img src="{{ '/assets/images/e-means-vs-lloyd-in-lean/centroid-loss.svg' | relative_url }}" alt="Total loss versus left centroid, with the right centroid fixed at 20. Lloyd leaves the left centroid at 2 with loss 8. After both EMA batches at decay one half, B then A ends at 1.5 and A then B ends at 2.5, both with loss 8.5." width="480" height="310" />
+  <figcaption>At γ = 1/2, both batch orders end at total loss 8.5, on opposite sides of the starting point. Lloyd leaves the centroid at 2 with total loss 8.</figcaption>
 </figure>
 
 No point switches clusters here. The weighting alone is enough to move the centroid away from the minimum.
