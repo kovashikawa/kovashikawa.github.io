@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="310" viewBox="0 0 480 310" role="img" aria-labelledby="title desc">
+  <title id="title">Total loss versus left centroid</title>
+  <desc id="desc">The right centroid is fixed at 20. Lloyd leaves the left centroid at 2 and total loss at 8. After both EMA batches at decay one half, B then A ends at 1.5 and A then B at 2.5, both with total loss 8.5.</desc>
+  <rect width="480" height="310" fill="#fefefe"/>
+  <!-- x = 60 + 198(c - 1); y = 212 - 80(loss - 8). -->
+  <path d="M60 52V250H456 M54 52H60 M54 172H60 M54 212H60 M159 250v6 M258 250v6 M357 250v6" fill="none" stroke="#777" stroke-width="1.25"/>
+  <path d="M60 172H357" stroke="#777" stroke-dasharray="3 5" fill="none"/>
+  <path id="curve" d="M60 52Q159 212 258 212Q357 212 456 52" stroke="#1e1e1e" stroke-width="2.75" fill="none"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="18" fill="#555">
+    <text x="16" y="24">Total loss</text>
+    <g text-anchor="end">
+      <text x="47" y="58">10</text>
+      <text x="47" y="178">8.5</text>
+      <text x="47" y="218">8</text>
+    </g>
+    <g text-anchor="middle">
+      <text x="159" y="275">1.5</text>
+      <text x="258" y="275">2</text>
+      <text x="357" y="275">2.5</text>
+      <text x="258" y="300">Left centroid (right fixed at 20)</text>
+      <text x="258" y="104">After both batches, γ = 1/2</text>
+    </g>
+  </g>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="600" text-anchor="middle" fill="#1e1e1e">
+    <text x="182" y="142">B then A</text>
+    <text x="334" y="142">A then B</text>
+    <text x="258" y="240">Start / Lloyd</text>
+  </g>
+  <g fill="#2a78d6" stroke="#fefefe" stroke-width="2">
+    <circle id="b-then-a" cx="159" cy="172" r="7.5"/>
+    <circle id="a-then-b" cx="357" cy="172" r="7.5"/>
+  </g>
+  <circle id="start" cx="258" cy="212" r="7" fill="#1e1e1e" stroke="#fefefe" stroke-width="2"/>
+</svg>
