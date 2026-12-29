@@ -16,6 +16,7 @@ tags:
 header:
   og_image: /assets/images/og/e-means-k-means-worth-another-look.jpg
 toc: false
+language_pair: e-means-k-means-worth-another-look
 ---
 
 I used and researched k-means a lot, so e-means caught my attention. It solves the same familiar problem: choose k centroids and minimize the squared distance from each point to its nearest one. The interesting part is how much faster it gets there.

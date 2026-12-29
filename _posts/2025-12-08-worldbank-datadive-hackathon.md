@@ -17,6 +17,7 @@ tags:
 excerpt: "Our team built an interactive dashboard analyzing global AI job market trends and skills gaps across 66 countries using Stanford HAI data and World Bank labor indicators."
 header:
   og_image: /assets/images/og/worldbank-datadive-hackathon.jpg
+language_pair: worldbank-datadive-hackathon
 ---
 
 # Building JobsLens AI at World Bank DataDive 2025

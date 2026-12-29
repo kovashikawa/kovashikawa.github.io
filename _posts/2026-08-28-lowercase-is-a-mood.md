@@ -11,6 +11,7 @@ tags:
   - minimalism
 header:
   og_image: /assets/images/og/lowercase-is-a-mood.jpg
+language_pair: lowercase-is-a-mood
 ---
 
 The whole site is one click away from lowercase. There is a bare `a/A` button

@@ -12,6 +12,7 @@ tags:
   - css
   - typography
 author_profile: true
+language_pair: no-caps-chrome-extension-alternatives
 ---
 
 The "no caps" Chrome extension, the one whose whole description was that it made all letters lowercase, is no longer available. Its Chrome Web Store page returns "This item is not available".

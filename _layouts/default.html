@@ -3,15 +3,20 @@
 
 <!doctype html>
 {% include copyright.html %}
-<html lang="{{ site.locale | replace: "_", "-" | default: "en" }}" class="no-js">
+<html lang="{{ page.locale | default: site.locale | replace: "_", "-" | default: "en" }}" class="no-js">
   <head>
     {% include head.html %}
     {% include head/custom.html %}
   </head>
 
   <body class="layout--{{ page.layout | default: layout.layout }}{% if page.classes or layout.classes %}{{ page.classes | default: layout.classes | join: ' ' | prepend: ' ' }}{% endif %}" dir="{% if site.rtl %}rtl{% else %}ltr{% endif %}">
-    {% include_cached skip-links.html %}
-    {% include_cached masthead.html %}
+    {% if page.locale == 'pt-BR' %}
+      {% include skip-links.html %}
+      {% include masthead.html %}
+    {% else %}
+      {% include_cached skip-links.html %}
+      {% include_cached masthead.html %}
+    {% endif %}
 
     <div class="initial-content">
       {{ content }}
@@ -27,7 +32,12 @@
     <div id="footer" class="page__footer">
       <footer>
         {% include footer/custom.html %}
-        {% include_cached footer.html %}
+        {% include language-switcher.html %}
+        {% if page.locale == 'pt-BR' %}
+          {% include footer.html %}
+        {% else %}
+          {% include_cached footer.html %}
+        {% endif %}
       </footer>
     </div>
 
