@@ -81,7 +81,7 @@ Neste benchmark, HSIC é a linha mais achatada: 0.088 em linear, caindo para 0.0
 
 ## Informação mútua KSG
 
-A informação mútua (IM) $I(X; Y) = 0$ se e somente se há independência, ponto final. O estimador KSG (Kraskov, Stogbauer e Grassberger 2004) é um esquema de k vizinhos mais próximos que adapta sua resolução nas duas marginais, o que corrige os problemas clássicos das classes de histograma. É o que o `mutual_info_regression` do scikit-learn usa por baixo dos panos, com $k = 3$ vizinhos aqui.
+A informação mútua (IM) $I(X; Y) = 0$ se e somente se há independência, ponto final. O estimador KSG (Kraskov, Stogbauer e Grassberger 2004) usa os k vizinhos mais próximos e adapta sua resolução nas duas marginais, o que corrige os problemas clássicos dos intervalos fixos de um histograma. É o que o `mutual_info_regression` do scikit-learn usa por baixo dos panos, com $k = 3$ vizinhos aqui.
 
 Os valores não são comparáveis entre conjuntos de dados. Linear tem ruído aditivo e uma IM populacional finita de $-\frac{1}{2}\ln(1-\rho^2)$. Com o $\rho \approx 0.9806$ do gerador, isso dá cerca de 1.629 nats, compatível com a estimativa de 1.639. Quadrática, abs, seno, círculo e cruz não têm ruído aditivo: cada Y é totalmente determinado por X e por um cara ou coroa ou sorteio de ângulo, sem aleatoriedade residual, então a distribuição conjunta é singular e a IM populacional é infinita. A estimativa KSG para esses casos só cresce com $n$ e encolhe com $k$. Portanto, "6.4 nats em abs" não significa que abs seja quatro vezes mais dependente do que o 1.6 de linear. A IM responde "existe dependência?" de forma decisiva, e "quão forte?" só de forma aproximada.
 
@@ -97,9 +97,9 @@ $$\lambda_U = \lim_{q \to 1} P(F_Y(Y) > q \mid F_X(X) > q).$$
 
 A linha do benchmark mostra o estimador de quantil finito $\lambda(q)$ em $q = 0.95$, um nível padrão de VaR, com exatamente 500 excedências condicionantes em $n = 10{,}000$. Sob independência, $\lambda(q) = 1 - q = 0.05$ exatamente. A coluna independente marca 0.032, cerca de 1.8 erro padrão abaixo (EP $\approx \sqrt{0.05 \cdot 0.95 / 500} \approx 0.0098$), consistente com a hipótese nula.
 
-É aqui que a cópula gaussiana faz jus à má fama. Para qualquer correlação $\rho < 1$, a cópula gaussiana tem dependência de cauda zero no limite, mas a probabilidade de excedência conjunta desaparece devagar quando $q \to 1$. A coluna linear é gerada a partir de uma cópula gaussiana com $\rho \approx 0.9806$. Seu estimador de q finito marca 0.856 em $q = 0.95$, contra 0.838 na forma fechada. Essa distância diminui só aos poucos: cerca de 0.74 em $q = 0.999$ e 0.70 em $q = 0.9999$. Se o seu modelo de risco tem o formato de uma cópula gaussiana e você o alimenta com correlações de Pearson, está assumindo, por construção, que o risco conjunto de cauda não existe, só que com atraso.
+É aqui que a cópula gaussiana faz jus à má fama. Para qualquer correlação $\rho < 1$, a cópula gaussiana tem dependência de cauda zero no limite, mas a probabilidade de excedência conjunta desaparece devagar quando $q \to 1$. A coluna linear é gerada a partir de uma cópula gaussiana com $\rho \approx 0.9806$. A estimativa para um valor finito de $q$ dá 0.856 em $q = 0.95$, contra 0.838 na forma fechada. Essa distância diminui só aos poucos: cerca de 0.74 em $q = 0.999$ e 0.70 em $q = 0.9999$. Se o seu modelo de risco tem o formato de uma cópula gaussiana e você o alimenta com correlações de Pearson, está assumindo, por construção, que o risco conjunto de cauda não existe, só que com atraso.
 
-A coluna cauda_t é o contraexemplo. É gerada a partir de uma cópula $t$ com $\nu = 3, \rho = 0.5$, que tem dependência de cauda assintótica positiva: $\lambda_U = 2T_4(-\sqrt{4/3}) \approx 0.31$. A estimativa empírica em $q = 0.95$ marca 0.376, acima do limite assintótico porque estimativas de q finito superestimam $\lambda_U$ e convergem para ele devagar, o mesmo efeito visível na coluna linear acima.
+A coluna cauda_t é o contraexemplo. É gerada a partir de uma cópula $t$ com $\nu = 3, \rho = 0.5$, que tem dependência de cauda assintótica positiva: $\lambda_U = 2T_4(-\sqrt{4/3}) \approx 0.31$. A estimativa empírica em $q = 0.95$ marca 0.376, acima do limite assintótico porque estimativas antes do limite superestimam $\lambda_U$ e convergem para ele devagar, o mesmo efeito visível na coluna linear acima.
 
 A coluna cauda_pesada é um aviso contra tirar conclusões demais de um nome. É só $X$ mais um ruído $t_3$ independente, o que é assintoticamente independente na cauda apesar da marginal de cauda pesada. Simulações maiores ($n = 20$ milhões) mostram seu $\lambda(q)$ decaindo com $q$: 0.487 em $q = 0.95$, 0.011 em $q = 0.999$, abaixo de 0.001 em $q = 0.9999$. O 0.500 da tabela do benchmark é apenas a estimativa com $n = 10{,}000$ em $q = 0.95$, consistente com o primeiro ponto da simulação maior; o decaimento só aparece quando $q$ passa bem de 0.95. Sempre confira o gerador, não o rótulo.
 
@@ -122,7 +122,7 @@ uv pip install -e .
 uv run python scripts/benchmark.py
 ```
 
-O repositório também inclui um autoteste que confere o xi de Chatterjee com a formulação canônica do XICOR, a correlação de distância com casos conhecidos, a dependência de cauda com valores de forma fechada para $Y = X$ e $Y = \lvert X \rvert$, e a coluna da cópula t com seu $\lambda_U$ de forma fechada.
+O repositório também inclui um autoteste que confere o xi de Chatterjee com a formulação canônica do XICOR, a correlação de distância com casos conhecidos, a dependência de cauda com valores obtidos por fórmula fechada para $Y = X$ e $Y = \lvert X \rvert$, e a coluna da cópula t com seu $\lambda_U$ dado pela fórmula fechada.
 
 ## Leituras adicionais
 

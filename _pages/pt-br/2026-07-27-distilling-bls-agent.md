@@ -28,7 +28,7 @@ Se eu perguntar "what happened to food prices since 2021?" (o que aconteceu com 
 preços dos alimentos desde 2021?), ele deve emitir `get_series(series_id="CUUR0000SAF1",
 start="2021")`.
 
-O pipeline: 205 perguntas-semente escritas à mão sobre 82 conceitos econômicos, 229
+O pipeline: 205 perguntas iniciais escritas à mão sobre 82 conceitos econômicos, 229
 exemplos de treino, LoRA no MLX, um adaptador de 67MB, seis ferramentas.
 
 Essa parte funcionou. Tudo em que eu acreditava no início sobre *quão bem* funcionava
@@ -45,13 +45,12 @@ cheguei a 93%. O modelo base marcava mais ou menos zero. Pode lançar.
 
 Então fiz uma revisão adversarial separada do pipeline, e nada disso sobreviveu.
 
-**O conjunto de teste separado não estava separado.** Eu tinha dividido as sementes antes
-de expandi-las, o que parece certo. Mas o expansor sorteava de pools compartilhados (uma
-lista de IDs de séries, uma lista de termos de busca), sem levar em conta a que divisão a
-semente pertencia. Assim, uma semente de treino e uma de teste podiam, de forma
-independente, emitir linhas idênticas byte a byte. 34% do meu conjunto de validação
+**O holdout, que era para ficar fora do treino, tinha vazado.** Eu tinha separado as
+perguntas iniciais em treino e teste antes de expandi-las, o que parece certo. Mas o script de expansão sorteava IDs de séries e termos de busca das mesmas
+listas, independentemente de onde a pergunta vinha. Assim, uma pergunta de treino e outra
+de teste podiam gerar linhas idênticas byte a byte. 34% do meu conjunto de validação
 aparecia literalmente no treino. Pior, o próprio arquivo de avaliação estava desatualizado:
-era o conjunto separado da *primeira* rodada, e o novo embaralhamento da segunda tinha
+era o holdout da *primeira* rodada, e o novo embaralhamento da segunda tinha
 movido todas aquelas 15 perguntas para o treino. Os 93% foram medidos em dados de treino.
 
 **A métrica era a metade fácil.** "Acurácia" significava *ele escolheu a ferramenta certa?*:
@@ -66,7 +65,7 @@ pontuado.
 `SAS1`, `SEHA01`) não existem em nenhum catálogo do BLS. Eu os tinha inventado imitando o
 padrão dos verdadeiros.
 
-O número honesto, medido direito: **13,3% de correspondência exata.**
+O número honesto, medido direito: **13,3% de exact match.**
 
 A lição que eu tiro não é "tome cuidado". É que *cada um desses bugs empurrou o número
 para cima*. Ninguém investiga uma surpresa agradável com o mesmo afinco que uma
@@ -87,7 +86,7 @@ Eu queria saber se ele conseguia lidar com **formulações** novas de conceitos 
 - As formulações restantes vão para validação/teste
 - O build **falha** se algum conceito ficar totalmente de fora do treino
 
-Reescrevi os dados-semente como tabelas de conceitos (82 conceitos, cada um com 2+
+Reorganizei os dados iniciais em tabelas de conceitos (82 conceitos, cada um com 2+
 formulações distintas) e adicionei asserções em tempo de build: todo ID de série precisa
 existir no catálogo incluído no projeto, com 8.103 linhas, nenhum exemplo pode aparecer em
 duas divisões, nenhum conceito pode faltar no treino. Asserções, não intenções. Duas delas
@@ -95,14 +94,14 @@ já dispararam comigo desde então.
 
 ## Ato 3: a descoberta
 
-Com os dados limpos, varri checkpoints de 100 a 1400 iterações, planejando escolher a menor
+Com os dados limpos, testei checkpoints de 100 a 1400 iterações, planejando escolher a menor
 loss de validação, como todo tutorial manda.
 
 A loss de validação chegou ao mínimo na iteração 250 e subiu de forma constante depois
 disso. Overfitting de manual. Mas eu também estava pontuando a acurácia real das chamadas
 de ferramenta, e as duas discordavam violentamente:
 
-| iter | loss de validação | correspondência exata |
+| iter | loss de validação | exact match |
 |------|---------|-------------|
 | 200 | **0,135** (mín.) | 37,2% |
 | 400 | 0,135 | 65,1% |
@@ -148,7 +147,7 @@ um modo de falha conhecido e o confundi com uma descoberta.
 Então mascarei o prompt e rodei de novo. Previsão: a loss de validação deveria voltar a
 acompanhar a acurácia.
 
-| iter | loss de validação (com máscara) | correspondência exata |
+| iter | loss de validação (com máscara) | exact match |
 |------|------------------|-------------|
 | 200 | 0,046 | 62,8% |
 | 400 | 0,028 | 86,0% |
@@ -161,10 +160,10 @@ acompanhar a acurácia.
 | melhor checkpoint disponível | 90,7% | 88,4% |
 | **penalidade por confiar na loss de validação** | **~50 pts** | **1,6 pts** |
 
-Na varredura com máscara, o mínimo da loss coincidiu com um pico de acurácia. Também mudei
-o formato de entrada, então isso não foi um teste isolado do mascaramento.
+Nos testes com máscara no prompt, o mínimo da loss coincidiu com um pico de acurácia. Também mudei
+o formato de entrada, então isso não foi um teste isolado do efeito da máscara.
 
-Mudar para dados em formato de chat, para permitir o mascaramento, corrigiu outras duas
+Mudar para dados em formato de chat, para poder aplicar a máscara, corrigiu outras duas
 coisas que eu vinha carregando sem notar: o template de chat do Qwen3 emite um bloco
 `<think></think>` vazio, que é o mecanismo *de verdade* do modo sem raciocínio; eu vinha
 pedindo isso em inglês no prompt de sistema, o que não é a mesma coisa. A mudança também
@@ -178,7 +177,7 @@ Este é o resultado com que eu deveria ter começado, e é o menos empolgante.
 Eu vinha citando 90,7%. Para verificar a reprodutibilidade, retreinei com três seeds
 aleatórias diferentes, sem mudar mais nada:
 
-| seed | correspondência exata |
+| seed | exact match |
 |---|---|
 | 0 | 76,7% |
 | 1 | 81,4% |
@@ -193,8 +192,8 @@ tamanho, uma única execução não diz quase nada, e todas as comparações que
 pontos) estavam dentro do ruído. Aquela "regressão" era a seed 0 caindo na ponta de baixo
 da distribuição. Quase reverti uma correção certa por causa disso.
 
-Depois das correções de configuração (mascaramento do prompt, todas as 28 camadas em vez de
-16, rank 16, agendamento cosseno com warmup), em três seeds:
+Depois das correções de configuração (máscara no prompt, todas as 28 camadas em vez de
+16, rank 16, scheduler cosseno com warmup), em três seeds:
 
 **Média de 88,4%, desvio padrão de 4,0.** Média melhor, dispersão menor e um sinal de
 validação que agora aponta para o lado certo.
@@ -204,7 +203,7 @@ validação que agora aponta para o lado certo.
 O fine-tuning com poucos dados tem uma ergonomia de medição terrível. Quase todo erro neste
 projeto foi um erro de *medição*, não de modelagem:
 
-1. Um conjunto de teste que não estava separado
+1. Um holdout que vazou para o treino
 2. Uma métrica que pontuava a metade fácil da tarefa
 3. Rótulos errados, mas cheios de confiança
 4. Um teste que pedia coisas nunca ensinadas
@@ -235,7 +234,7 @@ Primeiro, uma correção no meu próprio enquadramento. Eu vinha dizendo que o c
 sazonal**. "Housing" corresponde a 120 títulos porque o mesmo conceito aparece para a média
 das cidades dos EUA, Nordeste, Nova Inglaterra, Chicago, com e sem ajuste sazonal.
 
-Restringindo ao namespace que todas as minhas sementes de fato usam (média das cidades dos
+Restringindo ao namespace usado por todas as perguntas iniciais (média das cidades dos
 EUA, sem ajuste sazonal): o corpus tem **400 linhas, e o nome do item é uma chave única**.
 Isso muda o problema: não são 8.103 códigos para memorizar, e sim 400 itens bem nomeados
 para *consultar*. Ainda é 11x mais do que os 35 que eu tinha condições de ensinar, mas é um
@@ -251,7 +250,7 @@ Não há série do CPI para recuperar em uma pergunta como "What BLS surveys are
 | oráculo (o próprio nome do item de referência) | **100%** | 100% |
 | **a pergunta crua do usuário, sem modelo nenhum** | **84,4%** | **93,8%** |
 
-Originalmente, comparei os 84,4% com a correspondência exata do modelo em todas as 43
+Originalmente, comparei os 84,4% com a taxa de exact match do modelo em todas as 43
 perguntas. Isso foi um erro. O BM25 colocou a série certa em primeiro lugar em 27 de 32 e
 entre as cinco primeiras em 30 de 32. Ele não precisava escolher uma ferramenta nem extrair
 uma data.
@@ -265,7 +264,7 @@ want  Owners' equivalent rent of primary…   from "What did OER do between…"
 
 Os dois são lacunas de vocabulário: "healthcare" (saúde) e "OER" não aparecem nos nomes
 oficiais dos itens. Então o passo óbvio é fazer o modelo reescrever as palavras do usuário
-no vocabulário do catálogo e deixar a recuperação fazer a consulta. Muito mais fácil do que
+no vocabulário do catálogo e deixar o BM25 fazer a busca. Muito mais fácil do que
 emitir de memória um código de 13 caracteres, se o modelo conseguir achar as palavras certas.
 
 Também testei isso, e ainda não funciona:
@@ -277,7 +276,7 @@ Também testei isso, e ainda não funciona:
 | Qwen3-1.7B base reescreve a pergunta | 75,0% | 84,4% |
 | **meu modelo com fine-tuning a reescreve** | **62,5%** | 71,9% |
 
-Todo modelo na cadeia *piora* a recuperação. O modelo base degrada consultas boas.
+Todos os modelos *pioraram* os resultados da busca. O modelo base degrada consultas boas.
 Perguntado sobre "tuition, other school fees, and childcare" (mensalidades, outras taxas
 escolares e cuidados infantis), que é literalmente o nome oficial do item, ele, muito
 prestativo, reescreve para "Education expenses" (despesas com educação). Perguntado sobre
@@ -295,20 +294,20 @@ expressão de busca, ele emite IDs de séries:
 
 Ele se especializou tanto em emitir códigos que não consegue mais parafrasear. Repare na
 segunda linha: `CUUR0000SEEB` é a *resposta correta*. O modelo conhece o mapeamento. Só não
-consegue expressá-lo de uma forma que o recuperador possa usar, porque o índice é feito de
+consegue expressá-lo de um jeito que funcione na busca por nome, porque o índice é feito de
 nomes de itens e ele só fala em IDs.
 
-Esse é um resultado negativo útil. Significa que não dá para acoplar a recuperação a este
-adaptador: o fine-tuning de memorização destruiu exatamente a capacidade de que a
-recuperação depende. O sistema de duas etapas precisa ser treinado a partir do modelo base,
+Esse é um resultado negativo útil. Não dá para encaixar essa busca no adaptador: o
+fine-tuning para memorizar IDs destruiu justamente a capacidade de formular as consultas
+de que a busca depende. O sistema de duas etapas precisa ser treinado a partir do modelo base,
 com traces que incluam a etapa de busca, e o alerta da Anthropic sobre modelos pequenos e
 formulação de consultas agora é algo que medi nos meus próprios dados, em vez de só citar.
 
 ### Ato 7: a correção era o formato de saída
 
-O ecossistema de agentes convergiu para a recuperação em um problema estruturalmente
-idêntico, um nível acima. O Hermes Agent, o mcp-sieve e vários plugins de roteamento de
-ferramentas substituem "carregar o esquema de todas as ferramentas" por uma ponte
+No ecossistema de agentes, a busca virou a solução para um problema com a mesma estrutura, um nível
+acima. O Hermes Agent, o mcp-sieve e vários plugins de roteamento de
+ferramentas substituem "carregar os schemas de todas as ferramentas" por uma ponte
 `search` → `describe` → `call`. As avaliações de MCP da Anthropic mostram a acurácia
 *melhorando* quando as ferramentas são carregadas sob demanda (49% → 74% no Opus
 4), porque catálogos grandes causam paralisia de decisão.
@@ -328,9 +327,9 @@ que um nome válido seja aquele que o usuário tinha em mente.
 Achei que o modelo teria mais facilidade para distinguir *Food at home* de *Food* do que
 `SAF11` de `SAF1`.
 
-Cinco seeds, as mesmas 43 formulações separadas para teste:
+Cinco seeds, as mesmas 43 formulações do holdout:
 
-| formato do alvo | exata | dp |
+| formato do alvo | exact match | dp |
 |---|---|---|
 | `get_series(series_id="CUUR0000SAF11")` | 88,8% | 3,0 |
 | `get_series(item="Food at home")` | 92,1% | 1,3 |
@@ -351,7 +350,7 @@ Duas falhas continuavam aparecendo: "healthcare" e "OER". Eu já tinha visto as 
 conjunto de teste quando comecei a trabalhar nos aliases.
 
 **E a primeira execução deste experimento registrou 23,3%.** Uma regressão catastrófica que
-teria matado a ideia. Era um bug de pontuação: o arquivo de teste separado ainda guardava o
+teria matado a ideia. Era um bug na avaliação: o arquivo do holdout ainda guardava o
 `series_id` cru, enquanto o modelo agora emitia nomes de itens, então toda resposta
 *correta* era marcada como errada. Percebi porque 10 de 43 passaram, e exatamente 10 itens
 de teste não têm ID de série. Passei a renderizar a chamada esperada com o formatador do
@@ -373,7 +372,7 @@ disse que ia deixá-las como estavam. Depois lancei a tabela de aliases.
 
 O número, com os mesmos cinco adaptadores e sem tocar no modelo:
 
-| | exata | dp |
+| | exact match | dp |
 |---|---|---|
 | com fine-tuning, nomes de itens | 94,4% | 1,3 |
 | + tabela de aliases no resolvedor | 96,7% | 1,3 |
@@ -441,8 +440,8 @@ faltar no treino ou se algum rótulo mencionar datas que a pergunta não mencion
 **Escolher a divisão de acordo com a pergunta.** Formulações novas e conceitos novos testam
 coisas diferentes. Só testei as primeiras na comparação final.
 
-**Medir a linha de base na mesma tarefa.** Para busca, compare o primeiro ID nas mesmas
-perguntas de CPI. Para chamadas de ferramenta, pontue a função e os argumentos.
+**Comparar com o baseline na mesma tarefa.** Para busca, compare o primeiro ID nas mesmas
+perguntas de CPI. Para chamadas de ferramenta, avalie a função e os argumentos.
 
 **Depois de ler as suas falhas no teste, não dá para desler.** As opções honestas diminuem.
 Se você está construindo algo que toca em itens que sabe que falharam, valide na validação,
@@ -451,9 +450,9 @@ mas não com o máximo rigor. A diferença importa.
 
 ## Resultados
 
-Rodei de novo o adaptador v10 salvo (seed 0) com o pontuador mais rigoroso e os aliases. Ele
+Rodei de novo o adaptador v10 salvo (seed 0) com critérios de avaliação mais rigorosos e os aliases. Ele
 acertou **42 de 43** chamadas completas antes da verificação opcional. OER foi o erro. Só na
-recuperação de IDs do CPI, acertou **31 de 32**, contra **27 de 32** do BM25 cru. São
+busca de IDs do CPI, acertou **31 de 32**, contra **27 de 32** do BM25 sem reescrita da consulta. São
 verificações de regressão, não um novo teste cego.
 
 O conjunto ampliado foi menos lisonjeiro. Ele inclui essas 43 perguntas e mais 33. O
@@ -462,13 +461,13 @@ adaptador escolheu a ferramenta certa em **76 de 76**, mas acertou a chamada com
 energia pelo ID de verdade, `CUUR0000SA0E`, ele respondeu *Education and communication*.
 Quando eu já tenho o ID, devo pular o modelo.
 
-Os resultados históricos abaixo usaram o pontuador antigo. Reutilizei as mesmas 43
+Os resultados históricos abaixo usaram os critérios de avaliação antigos. Reutilizei as mesmas 43
 formulações em todas essas execuções. Elas não estavam no treino, mas vi falhas durante o
 desenvolvimento. As linhas com fine-tuning mostram médias e desvios padrão em cinco seeds de
 treino. Elas não medem a incerteza em perguntas novas. Para isso, é preciso um conjunto
 inédito depois de congelar o sistema.
 
-| | ferramenta | entidade | exata |
+| | ferramenta | entidade | exact match |
 |---|------|--------|-------|
 | Qwen3-1.7B base | 72,1% | 9,3% | 9,3% |
 | com fine-tuning, emitindo IDs de séries | 99,1% +/- 1,3 | 89,8% +/- 2,1 | 88,8% +/- 3,0 |
@@ -477,10 +476,10 @@ inédito depois de congelar o sistema.
 
 - **ferramenta**: função correta escolhida, entre seis
 - **entidade**: mais o argumento decisivo (ID da série / consulta / pesquisa)
-- **exata**: todos os argumentos nomeados extraídos corresponderam depois de resolver os nomes
+- **exact match**: todos os argumentos nomeados extraídos corresponderam depois de resolver os nomes
 
 <sup>†</sup> Os mesmos cinco adaptadores, sem tocar no modelo. Os +2,3 pp vêm inteiros do
-alias `healthcare`, adicionado sabendo que era uma falha no conjunto de teste separado. Veja
+alias `healthcare`, adicionado sabendo que era uma falha no holdout. Veja
 o Ato 8.
 
 Um adaptador de 67MB em um M4 Mini, para os 35 conceitos que lhe foram ensinados. Quero
@@ -489,8 +488,8 @@ tentação de citar o número limpo é exatamente o reflexo de que trata todo es
 
 Vale declarar o custo com honestidade: a correção de configuração levou o adaptador de 19MB
 para 67MB, porque aumentou o rank do LoRA de 8 para 16 e adaptou todos os 28 blocos
-transformer em vez dos últimos 16. Então os +4,5 pontos de correspondência exata vieram com
-3,5x o tamanho do adaptador. Não fiz uma varredura desse tradeoff; rank 8 em todas as camadas
+transformer em vez dos últimos 16. Então os +4,5 pontos de exact match vieram com
+3,5x o tamanho do adaptador. Não testei outras configurações para medir esse trade-off. Rank 8 em todas as camadas
 pode obter a maior parte do ganho com metade do tamanho, e eu não verifiquei.
 
 Uma última nota operacional, aprendida do jeito chato: rodei uma avaliação ao mesmo tempo
@@ -508,7 +507,7 @@ Código: [github.com/kovashikawa/bls_data](https://github.com/kovashikawa/bls_da
 - Guo, H., Dennis, S., Patil, R., & Shabahang, K. (2026). "When Mean CE Fails:
   Median CE Can Better Track Language Model Quality."
   [arXiv:2605.24667](https://arxiv.org/abs/2605.24667). Encontra a entropia cruzada
-  média subindo enquanto a acurácia em dados separados fica perto do pico, em SFT do
+  média subindo enquanto a acurácia no holdout fica perto do pico, em SFT do
   Qwen2.5-1.5B.
 - Apicella, A., Isgrò, F., Pollastro, A., & Prevete, R. (2026). "Don't stop me
   now: Rethinking Validation Criteria for Model Parameter Selection."

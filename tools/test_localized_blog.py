@@ -110,14 +110,14 @@ class Localization(unittest.TestCase):
     def test_latest_post_keeps_the_checked_lean_statement_and_figure(self):
         en, pt = read_page(LATEST, BASELINE), read_page(PAIRS[LATEST])
         self.assertEqual([x.get_text() for x in en.select('pre code')], [x.get_text() for x in pt.select('pre code')])
-        self.assertIn('decaimento racional fixo', pt.select_one('.page__content').get_text(' ', strip=True))
-        self.assertTrue(pt.select_one('figure img')['alt'].startswith('Perda total'))
-        graphic = BUILD / pt.select_one('figure img')['src'].lstrip('/')
-        svg = ElementTree.parse(graphic).getroot()
-        self.assertEqual(svg.find('{*}title').text,
-                         'Perda total em função do centroide esquerdo')
-        labels = {node.text for node in svg.iter('{http://www.w3.org/2000/svg}text')}
-        self.assertTrue({'A e depois B', 'B e depois A'} <= labels)
+        self.assertIn('0 < γ < 1', pt.select_one('.page__content').get_text(' ', strip=True))
+        original = en.select_one('figure img')
+        localized = pt.select_one('figure img')
+        self.assertEqual(localized['src'], original['src'])
+        graphic = original['src'].lstrip('/')
+        self.assertEqual((BUILD / graphic).read_bytes(), (BASELINE / graphic).read_bytes())
+        self.assertTrue(localized['alt'].startswith('Perda total'))
+        self.assertIn('γ = 1/2', localized['alt'])
         rows = {cells[0]: cells[1:] for row in pt.select('.page__content table tr')
                 if (cells := [cell.get_text(strip=True) for cell in row.select('td')])}
         self.assertEqual(rows['EMA, A e depois B'], ['1', '2,5', '8,5'])

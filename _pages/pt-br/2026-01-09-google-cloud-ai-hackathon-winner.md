@@ -18,7 +18,7 @@ toc_label: Neste texto
 
 ## Visão geral
 
-No mês passado, participei do **Google Cloud AI Hackathon**, uma competição em ritmo acelerado voltada para a construção de sistemas de IA aplicada com restrições reais de implantação.
+No mês passado, participei do **Google Cloud AI Hackathon**, uma competição em ritmo acelerado voltada para a construção de sistemas de IA aplicada com restrições reais de deploy.
 
 Nosso projeto, o **MedAnnotator**, foi escolhido como um dos vencedores.<br />
 O anúncio oficial está disponível aqui:<br />
@@ -28,7 +28,7 @@ O problema que atacamos é bem conhecido em IA médica:
 
 > A anotação de imagens médicas é cara, lenta, inconsistente e difícil de escalar, mas continua sendo uma dependência crítica para fluxos de trabalho clínicos, pesquisa e desenvolvimento de modelos.
 
-Nosso objetivo era projetar um sistema que priorizasse **correção, estrutura e viabilidade de implantação**, em vez de novidade.
+Nosso objetivo era projetar um sistema que priorizasse **correção, estrutura e viabilidade de rodar em produção**, em vez de novidade.
 
 ---
 
@@ -52,17 +52,17 @@ O sistema foi projetado para gerar **anotações estruturadas e revisáveis** a 
 
 Em vez de depender de um único modelo, decompusemos a tarefa:
 
-- **MedGemma**: Responsável pela compreensão de imagens médicas, específica do domínio. Esse modelo cuidou do raciocínio no nível da imagem e da extração de características.
+- **MedGemma**: Responsável pela compreensão especializada de imagens médicas. Esse modelo cuidou do raciocínio no nível da imagem e da extração de features.
 
-- **Gemini (API)**: Usado para validação, raciocínio sobre as saídas do MedGemma e produção de anotações estruturadas, em conformidade com o esquema.
+- **Gemini (API)**: Usado para validação, raciocínio sobre as saídas do MedGemma e produção de anotações estruturadas, de acordo com o schema.
 
 Essa separação reduziu o acoplamento, acelerou as iterações e tornou os modos de falha mais fáceis de entender.
 
 ---
 
-### 2. Saídas estruturadas como restrição de primeira ordem
+### 2. Saídas estruturadas como requisito
 
-Todas as anotações foram geradas com esquemas predefinidos.<br />
+Todas as anotações foram geradas com schemas predefinidos.<br />
 Evitamos texto livre de propósito.
 
 Isso permitiu:
@@ -86,10 +86,10 @@ Poder revisar e rastrear importa mais do que autonomia total.
 
 ---
 
-### 4. Decisões orientadas à implantação
+### 4. Decisões de deploy
 
-O MedGemma é computacionalmente pesado, então nós o implantamos em computação na nuvem para:
-- Manter a latência dentro de limites interativos
+O MedGemma é computacionalmente pesado, então rodamos o modelo na nuvem para:
+- Manter a latência baixa o bastante para uso interativo
 - Evitar o bloqueio dos fluxos da interface
 - Permitir iterações rápidas durante o hackathon
 
@@ -105,7 +105,7 @@ Vários fatores contribuíram para o resultado:
 
 - **Limites claros no sistema**: Cada componente tinha uma responsabilidade bem definida.
 
-- **Mentalidade de produção**: Latência, estrutura e implantação foram tratadas como requisitos centrais, não como detalhes para depois.
+- **Mentalidade de produção**: Latência, estrutura e deploy foram tratados como requisitos centrais, não como detalhes para depois.
 
 - **Design guiado por restrições**: Os limites do hackathon nos obrigaram a ter clareza na arquitetura.
 
@@ -118,7 +118,7 @@ Essa experiência reforçou vários princípios que se confirmam de forma consis
 - O design do sistema costuma importar mais do que o tamanho do modelo.
 - Saídas estruturadas superam prompts engenhosos em ambientes de produção.
 - Fluxos com human-in-the-loop continuam essenciais em domínios de alto risco.
-- Restrições de implantação melhoram, em vez de limitar, a qualidade do design.
+- Restrições de deploy melhoram, em vez de limitar, a qualidade do design.
 
 ---
 

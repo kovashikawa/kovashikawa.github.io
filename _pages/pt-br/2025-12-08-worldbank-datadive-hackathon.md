@@ -66,12 +66,12 @@ Feito com **Gradio 4.0** e **Plotly**, o painel tem 5 abas interativas:
 1. **🌍 Visão global**: mapa coroplético com as lacunas entre oferta e demanda
 2. **📊 Comparação entre países**: análise de tendências de vários países (padrão: Brasil, Argentina, EUA, Japão)
 3. **🏆 Rankings**: principais países por demanda de empregos em IA, oferta de competências, investimento, startups
-4. **🔮 Projeções**: projeções para 2024-2025 feitas com uma linha de base minimalista de tendência linear, depois que modelos mais ricos se mostraram pouco confiáveis diante das restrições de tempo e de dados
+4. **🔮 Projeções**: projeções para 2024-2025 feitas com um baseline simples de tendência linear, depois que modelos mais ricos se mostraram pouco confiáveis diante das restrições de tempo e de dados
 5. **🔬 Análise detalhada por país**: estatísticas detalhadas de cada país
 
 ---
 
-## Implantação
+## Deploy
 
 Publicamos no **Hugging Face Spaces**, que oferece hospedagem gratuita:
 
@@ -91,7 +91,7 @@ Team_Projects/JobsLens_AI/
 - **Frontend**: Gradio 4.0 com visualizações personalizadas em Plotly
 - **Dados**: pandas, numpy
 - **ML**: scikit-learn (Ridge, Random Forest, Gradient Boosting)
-- **Implantação**: Hugging Face Spaces (plano gratuito com CPU)
+- **Deploy**: Hugging Face Spaces (plano gratuito com CPU)
 
 ---
 
@@ -124,7 +124,7 @@ O mercado global de trabalho em IA mostra:
 4. **O Gradio é poderoso**: criamos um painel interativo completo em menos de 2 horas
 
 ### Estratégia de hackathon
-1. **Itere rápido**: fomos de EDA → modelo → painel → implantação em menos de 8 horas
+1. **Itere rápido**: fomos de EDA → modelo → painel → deploy em menos de 8 horas
 2. **Visualize cedo**: gráficos interativos nos ajudaram a encontrar problemas nos dados rapidamente
 3. **Publique cedo**: ter uma URL no ar nos motivou a refinar o produto final
 4. **Papéis na equipe**: divididos em dados/modelagem (eu + Yingquan), visualização (Paul), storytelling (Maryam), infraestrutura (Stevens)

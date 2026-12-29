@@ -51,7 +51,7 @@ df = pd.DataFrame({"X": x, "Y": np.abs(x)})
 print(df.corr())
 ```
 
-A saída esperada (com semente fixa, portanto reproduzível) é:
+A saída esperada (com seed fixa, portanto reproduzível) é:
 
 |      | X        | Y        |
 |------|----------|----------|
