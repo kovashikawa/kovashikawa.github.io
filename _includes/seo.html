@@ -25,9 +25,21 @@
   {%- assign author_twitter = author.twitter | replace: "@", "" -%}
 {%- endif -%}
 
-{%- assign page_large_image = page.header.og_image | default: page.header.overlay_image | default: page.header.image | absolute_url | escape -%}
-{%- assign page_teaser_image = page.header.teaser | default: site.og_image | absolute_url | escape -%}
 {%- assign site_og_image = site.og_image | absolute_url | escape -%}
+{%- assign editions = site.data.language_pairs[page.language_pair] -%}
+{%- assign edition_url = page.url | replace: '/index.html', '/' -%}
+{%- assign social_image = page.header.og_image | default: page.header.overlay_image | default: page.header.image | default: page.header.teaser | default: nil -%}
+{%- if social_image == nil and editions and edition_url == editions.pt_br -%}
+  {%- assign source = site.posts | where: 'url', editions.en | first -%}
+  {%- unless source -%}
+    {%- assign source = site.pages | where: 'url', editions.en | first -%}
+  {%- endunless -%}
+  {%- assign social_image = source.header.og_image | default: source.header.overlay_image | default: source.header.image | default: source.header.teaser -%}
+{%- endif -%}
+{%- assign social_image = social_image | default: site.og_image -%}
+{%- if social_image -%}
+  {%- assign social_image_url = social_image | absolute_url | escape -%}
+{%- endif -%}
 
 {%- if page.date -%}
   {%- assign og_type = "article" -%}
@@ -55,12 +67,8 @@
   <meta property="og:description" content="{{ seo_description }}">
 {% endif %}
 
-{% if page_large_image %}
-  <meta property="og:image" content="{{ page_large_image }}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-{% elsif page_teaser_image %}
-  <meta property="og:image" content="{{ page_teaser_image }}">
+{% if social_image %}
+  <meta property="og:image" content="{{ social_image_url }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
 {% endif %}
@@ -70,11 +78,9 @@
   crawlers use them to pick the large-card layout. twitter:site stays
   conditional on the username.
 {%- endcomment -%}
-<meta name="twitter:card" content="{% if page_large_image or page_teaser_image %}summary_large_image{% else %}summary{% endif %}">
-{% if page_large_image %}
-  <meta name="twitter:image" content="{{ page_large_image }}">
-{% elsif page_teaser_image %}
-  <meta name="twitter:image" content="{{ page_teaser_image }}">
+<meta name="twitter:card" content="{% if social_image %}summary_large_image{% else %}summary{% endif %}">
+{% if social_image %}
+  <meta name="twitter:image" content="{{ social_image_url }}">
 {% endif %}
 
 {% if site.twitter.username %}
@@ -107,8 +113,6 @@
 {% endif %}
 
 <link rel="canonical" href="{{ canonical_url }}">
-{% assign editions = site.data.language_pairs[page.language_pair] %}
-{% assign edition_url = page.url | replace: '/index.html', '/' %}
 {% if editions and editions.hreflang != false %}
   {% if edition_url == editions.en or edition_url == editions.pt_br %}
     <link rel="alternate" hreflang="en" href="{{ editions.en | absolute_url }}">
