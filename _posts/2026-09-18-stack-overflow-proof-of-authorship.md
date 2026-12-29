@@ -11,6 +11,7 @@ tags:
   - agents
 header:
   og_image: /assets/images/og/stack-overflow-proof-of-authorship.jpg
+language_pair: stack-overflow-proof-of-authorship
 ---
 
 Stack Overflow brought Developer Story back on September 10, four years after the

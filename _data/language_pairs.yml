@@ -1,0 +1,64 @@
+home:
+  en: /
+  pt_br: /pt-br/
+about:
+  en: /about/
+  pt_br: /pt-br/about/
+archive:
+  en: /year-archive/
+  pt_br: /pt-br/year-archive/
+lack-of-correlation-not-independence:
+  en: /statistics/lack-of-correlation-not-independence/
+  pt_br: /pt-br/statistics/lack-of-correlation-not-independence/
+  hreflang: false # The English article declares Medium as its canonical URL.
+favicon-how-to:
+  en: /front/favicon-how-to/
+  pt_br: /pt-br/front/favicon-how-to/
+spotify2youtube-is-back:
+  en: /swe/spotify2youtube-is-back/
+  pt_br: /pt-br/swe/spotify2youtube-is-back/
+architecs-anthill-ai:
+  en: /ai/architecs-anthill-ai/
+  pt_br: /pt-br/ai/architecs-anthill-ai/
+mcp-notes:
+  en: /ai/mcp-notes/
+  pt_br: /pt-br/ai/mcp-notes/
+worldbank-datadive-hackathon:
+  en: /ai/data-science/labor/worldbank-datadive-hackathon/
+  pt_br: /pt-br/ai/data-science/labor/worldbank-datadive-hackathon/
+google-cloud-ai-hackathon-winner:
+  en: /projects/ai/google-cloud-ai-hackathon-winner/
+  pt_br: /pt-br/projects/ai/google-cloud-ai-hackathon-winner/
+distilling-bls-agent:
+  en: /ai/projects/distilling-bls-agent/
+  pt_br: /pt-br/ai/projects/distilling-bls-agent/
+mcp-grew-up-fast:
+  en: /ai/mcp-grew-up-fast/
+  pt_br: /pt-br/ai/mcp-grew-up-fast/
+linkedin-cover:
+  en: /projects/design/linkedin-cover/
+  pt_br: /pt-br/projects/design/linkedin-cover/
+lowercase-is-a-mood:
+  en: /design/projects/lowercase-is-a-mood/
+  pt_br: /pt-br/design/projects/lowercase-is-a-mood/
+beyond-pearsons-rho:
+  en: /statistics/beyond-pearsons-rho/
+  pt_br: /pt-br/statistics/beyond-pearsons-rho/
+stack-overflow-proof-of-authorship:
+  en: /ai/stack-overflow-proof-of-authorship/
+  pt_br: /pt-br/ai/stack-overflow-proof-of-authorship/
+when-ai-lies-about-your-search-data:
+  en: /ai/when-ai-lies-about-your-search-data/
+  pt_br: /pt-br/ai/when-ai-lies-about-your-search-data/
+lowercase-is-a-mood-chrome-extension:
+  en: /design/projects/lowercase-is-a-mood-chrome-extension/
+  pt_br: /pt-br/design/projects/lowercase-is-a-mood-chrome-extension/
+e-means-k-means-worth-another-look:
+  en: /ai/e-means-k-means-worth-another-look/
+  pt_br: /pt-br/ai/e-means-k-means-worth-another-look/
+no-caps-chrome-extension-alternatives:
+  en: /design/projects/no-caps-chrome-extension-alternatives/
+  pt_br: /pt-br/design/projects/no-caps-chrome-extension-alternatives/
+e-means-vs-lloyd-in-lean:
+  en: /ai/e-means-vs-lloyd-in-lean/
+  pt_br: /pt-br/ai/e-means-vs-lloyd-in-lean/

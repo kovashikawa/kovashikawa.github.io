@@ -2,6 +2,7 @@
 layout: single                 # one-column layout
 title:  "About Me"
 permalink: /about/             # matches the nav link
+language_pair: about
 no_metadata: true              # drop the details/date/share sidebar; socials go at top instead
 author_profile: true           # shows the (now-larger) avatar + socials
 toc:  false                    # turn on if the page gets long

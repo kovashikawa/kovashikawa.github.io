@@ -1,18 +1,35 @@
+{% if page.locale == 'pt-BR' %}
+  {% assign nav_home = '/pt-br/' %}
+  {% assign nav_about = '/pt-br/about/' %}
+  {% assign nav_about_label = 'sobre mim' %}
+  {% assign nav_home_label = 'Início' %}
+  {% assign nav_home_sub = 'textos' %}
+  {% assign nav_case = 'Alternar minúsculas' %}
+  {% assign nav_theme = 'Alternar tema escuro' %}
+{% else %}
+  {% assign nav_home = '/' %}
+  {% assign nav_about = '/about/' %}
+  {% assign nav_about_label = 'about me' %}
+  {% assign nav_home_label = 'Home' %}
+  {% assign nav_home_sub = 'posts and projects' %}
+  {% assign nav_case = 'Toggle lowercase' %}
+  {% assign nav_theme = 'Toggle dark mode' %}
+{% endif %}
 <div class="masthead">
   <div class="masthead__inner-wrap">
-    <nav class="masthead__menu masthead-quiet" aria-label="Site">
-      <a class="masthead-quiet__item" href="{{ '/about/' | relative_url }}">
+    <nav id="site-nav" class="masthead__menu masthead-quiet" aria-label="Site">
+      <a class="masthead-quiet__item" href="{{ nav_about | relative_url }}">
         <span class="masthead-quiet__label">{{ site.title }}</span>
-        <span class="masthead-quiet__sub">(about me)</span>
+        <span class="masthead-quiet__sub">({{ nav_about_label }})</span>
       </a>
       <div class="masthead-quiet__right">
-        <a class="masthead-quiet__item" href="{{ '/' | relative_url }}">
-          <span class="masthead-quiet__label">Home</span>
-          <span class="masthead-quiet__sub">(posts and projects)</span>
+        <a class="masthead-quiet__item" href="{{ nav_home | relative_url }}">
+          <span class="masthead-quiet__label">{{ nav_home_label }}</span>
+          <span class="masthead-quiet__sub">({{ nav_home_sub }})</span>
         </a>
         <div class="masthead-quiet__tools">
-          <button class="lc-toggle" type="button" aria-pressed="false" aria-label="Toggle lowercase" title="Toggle lowercase"><span class="lc-a">a</span>/<span class="lc-A">A</span></button>
-          <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="theme-toggle__fill" d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button>
+          <button class="lc-toggle" type="button" aria-pressed="false" aria-label="{{ nav_case }}" title="{{ nav_case }}"><span class="lc-a">a</span>/<span class="lc-A">A</span></button>
+          <button class="theme-toggle" type="button" aria-pressed="false" aria-label="{{ nav_theme }}" title="{{ nav_theme }}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="theme-toggle__fill" d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button>
         </div>
       </div>
     </nav>

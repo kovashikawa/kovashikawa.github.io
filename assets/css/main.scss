@@ -8,3 +8,26 @@
 @import "minimal-mistakes"; // main partials
 @import "custom";
 @import "dark"; // dark mode overrides, scoped to html[data-theme="dark"]
+
+.page__footer .language-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55em;
+  margin-bottom: 0.45em;
+  font-size: 0.75em;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  a[aria-current="page"] {
+    font-weight: 600;
+    text-decoration: none;
+  }
+}

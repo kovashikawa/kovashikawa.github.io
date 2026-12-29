@@ -14,6 +14,7 @@ tags:
   - typography
   - minimalism
 author_profile: true
+language_pair: lowercase-is-a-mood-chrome-extension
 ---
 
 Lowercase Is a Mood is a free Chrome extension that shows the website you are on in lowercase. Click the `a/A` switch once and all the text on that site renders in lowercase; click again and the original case comes back. The choice is saved per site, so a site you switched stays lowercase on reload and in new tabs, and other sites are untouched.

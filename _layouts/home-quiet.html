@@ -2,22 +2,39 @@
 layout: default
 ---
 
-<div class="home-quiet">
-  <h1 class="home-quiet__title">Writing about agents, markets, and the code <em>between them.</em></h1>
+<main id="main" class="home-quiet">
+  {% if page.locale == 'pt-BR' %}
+    <h1 class="home-quiet__title">Escrevo sobre agentes, mercados e o código <em>entre os dois.</em></h1>
+  {% else %}
+    <h1 class="home-quiet__title">Writing about agents, markets, and the code <em>between them.</em></h1>
+  {% endif %}
 
   <ol class="home-quiet__list">
-    {% for post in site.posts limit:6 %}
+    {% if page.locale == 'pt-BR' %}
+      {% assign home_posts = site.pages | where: 'localized_post', true | where: 'locale', 'pt-BR' | sort: 'date' | reverse %}
+    {% else %}
+      {% assign home_posts = site.posts %}
+    {% endif %}
+    {% for post in home_posts limit:6 %}
       <li class="home-quiet__item">
         <a class="home-quiet__link" href="{{ post.url | relative_url }}">
           <div class="home-quiet__body">
             <span class="home-quiet__title-text">{{ post.title }}</span>
-            <span class="home-quiet__subtitle">{{ post.excerpt | strip_html | strip_newlines | truncate: 150 }}</span>
+            <span class="home-quiet__subtitle">{{ post.excerpt | default: post.description | strip_html | strip_newlines | truncate: 150 }}</span>
           </div>
-          <span class="home-quiet__date">{{ post.date | date: "%b %d, %Y" }}</span>
+          <time class="home-quiet__date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{% if page.locale == 'pt-BR' %}{{ post.date | date: '%d/%m/%Y' }}{% else %}{{ post.date | date: '%b %d, %Y' }}{% endif %}</time>
         </a>
       </li>
     {% endfor %}
   </ol>
 
-  <p class="home-quiet__all"><a href="/year-archive/">All posts →</a></p>
-</div>
+  {% if page.locale == 'pt-BR' %}
+    <p class="home-quiet__all"><a href="{{ '/pt-br/year-archive/' | relative_url }}">Todos os textos →</a></p>
+  {% else %}
+    <p class="home-quiet__all"><a href="/year-archive/">All posts →</a></p>
+    {% assign home_url = page.url | replace: '/index.html', '/' %}
+    {% if home_url == '/' %}
+      <p class="home-quiet__all" data-language-return hidden><a lang="pt-BR" hreflang="pt-BR" href="{{ site.data.language_pairs.home.pt_br | relative_url }}">Continuar em português →</a></p>
+    {% endif %}
+  {% endif %}
+</main>

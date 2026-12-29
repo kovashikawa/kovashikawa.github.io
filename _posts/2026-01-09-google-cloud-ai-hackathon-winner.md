@@ -20,6 +20,7 @@ toc_label: "On this page"
 toc_icon: "brain"
 header:
   og_image: /assets/images/og/google-cloud-ai-hackathon-winner.jpg
+language_pair: google-cloud-ai-hackathon-winner
 ---
 
 ## Overview

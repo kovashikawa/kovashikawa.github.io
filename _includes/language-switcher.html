@@ -1,0 +1,10 @@
+{% assign editions = site.data.language_pairs[page.language_pair] %}
+{% assign edition_url = page.url | replace: '/index.html', '/' %}
+{% if editions and edition_url == editions.en or editions and edition_url == editions.pt_br %}
+  <nav class="language-switcher" aria-label="{% if page.locale == 'pt-BR' %}Idiomas{% else %}Languages{% endif %}">
+    <a href="{{ editions.en | relative_url }}" lang="en" hreflang="en"{% unless page.locale == 'pt-BR' %} aria-current="page"{% endunless %}>English</a>
+    <span aria-hidden="true">·</span>
+    <a href="{{ editions.pt_br | relative_url }}" lang="pt-BR" hreflang="pt-BR"{% if page.locale == 'pt-BR' %} aria-current="page"{% endif %}>Português (Brasil)</a>
+  </nav>
+  <script defer src="{{ '/assets/js/language-preference.js' | relative_url }}"></script>
+{% endif %}

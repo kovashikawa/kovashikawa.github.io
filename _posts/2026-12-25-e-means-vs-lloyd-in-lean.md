@@ -2,6 +2,7 @@
 layout: single
 author_profile: true
 title: "e-means vs. k-means, checked in Lean"
+language_pair: e-means-vs-lloyd-in-lean
 excerpt: "Full-batch k-means and e-means target the same loss. A four-point example checked in Lean shows what changes when centroids update after each batch."
 description: "Full-batch k-means and e-means target the same loss. A four-point example checked in Lean shows what changes when centroids update after each batch."
 date: 2026-12-25
