@@ -147,10 +147,12 @@ class Localization(unittest.TestCase):
                 self.assertIsNone(pg.evaluate("localStorage.getItem('blog-language')"))
                 pg.goto(origin + '/')
                 self.assertEqual(pg.url, origin + '/')
+                expect(pg.locator('main.home-quiet')).to_have_css('animation-name', 'none', timeout=500)
                 expect(pg.locator('[data-language-return]')).to_be_hidden()
                 pg.locator('.language-switcher [hreflang="pt-BR"]').press('Enter')
                 pg.wait_for_url(origin + '/pt-br/')
                 expect(pg.locator('html')).to_have_attribute('lang', 'pt-BR')
+                expect(pg.locator('main.home-quiet')).to_have_css('animation-name', 'none', timeout=500)
                 self.assertEqual(pg.evaluate("localStorage.getItem('blog-language')"), 'pt-BR')
                 for path in (PAIRS['/'], PAIRS['/about/'], PAIRS[ARTICLE], PAIRS[LATEST]):
                     pg.goto(origin + path)

@@ -9,6 +9,11 @@
 @import "custom";
 @import "dark"; // dark mode overrides, scoped to html[data-theme="dark"]
 
+// The homepage's skip-link target must not inherit the post intro fade.
+#main.home-quiet {
+  animation: none;
+}
+
 .page__footer .language-switcher {
   display: flex;
   flex-wrap: wrap;
