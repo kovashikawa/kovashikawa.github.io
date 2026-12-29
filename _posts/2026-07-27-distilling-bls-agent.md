@@ -20,6 +20,7 @@ toc_label: "On this page"
 toc_icon: "brain"
 header:
   og_image: /assets/images/og/distilling-bls-agent.jpg
+language_pair: distilling-bls-agent
 ---
 
 ## The idea

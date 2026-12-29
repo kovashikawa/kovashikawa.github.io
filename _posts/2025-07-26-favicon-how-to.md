@@ -8,6 +8,7 @@ tags: [dogs, benito, portfolio, favicon]
 toc: true
 header:
   og_image: /assets/images/og/favicon-how-to.jpg
+language_pair: favicon-how-to
 ---
 
 Adding a favicon to your Jekyll site is a simple way to personalize your website and make it easily recognizable in browser tabs and bookmarks.

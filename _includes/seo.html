@@ -46,7 +46,7 @@
 {% endif %}
 
 <meta property="og:type" content="{{ og_type }}">
-<meta property="og:locale" content="{{ site.locale | replace: "-", "_" | default: "en_US" }}">
+<meta property="og:locale" content="{{ page.locale | default: site.locale | replace: "-", "_" | default: "en_US" }}">
 <meta property="og:site_name" content="{{ site.title | escape_once | strip }}">
 <meta property="og:title" content="{{ page_title }}">
 <meta property="og:url" content="{{ canonical_url }}">
@@ -107,6 +107,15 @@
 {% endif %}
 
 <link rel="canonical" href="{{ canonical_url }}">
+{% assign editions = site.data.language_pairs[page.language_pair] %}
+{% assign edition_url = page.url | replace: '/index.html', '/' %}
+{% if editions and editions.hreflang != false %}
+  {% if edition_url == editions.en or edition_url == editions.pt_br %}
+    <link rel="alternate" hreflang="en" href="{{ editions.en | absolute_url }}">
+    <link rel="alternate" hreflang="pt-BR" href="{{ editions.pt_br | absolute_url }}">
+    <link rel="alternate" hreflang="x-default" href="{{ editions.en | absolute_url }}">
+  {% endif %}
+{% endif %}
 
 {% if paginator.previous_page %}
   <link rel="prev" href="{{ paginator.previous_page_path | absolute_url }}">

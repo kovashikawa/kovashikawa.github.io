@@ -10,6 +10,7 @@ toc: true
 mathjax: true
 header:
   og_image: /assets/images/og/lack-of-correlation-not-independence.jpg
+language_pair: lack-of-correlation-not-independence
 ---
 
 > Zero correlation on its own does not prove independence; it only rules out a linear relationship. Dependence can hide in nonlinear patterns such as Y = \|X\|, where Pearson's rho equals zero yet X fully determines Y.

@@ -13,6 +13,7 @@ tags:
 mathjax: true
 header:
   og_image: /assets/images/og/linkedin-cover.jpg
+language_pair: linkedin-cover
 ---
 
 My LinkedIn cover is one line of math and one curve:
