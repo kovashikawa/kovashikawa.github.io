@@ -39,8 +39,8 @@ class CardSourceTests(unittest.TestCase):
 
     def test_homepage_card_has_new_asset_url(self):
         config = (ROOT / "_config.yml").read_text(encoding="utf-8")
-        self.assertTrue('og_image                 : "/assets/images/og/site-card-v2.jpg"' in config)
-        self.assertTrue((ROOT / "assets/images/og/site-card-v2.jpg").is_file())
+        self.assertIn('og_image                 : "/assets/images/og/site-card-v3.jpg"', config)
+        self.assertTrue((ROOT / "assets/images/og/site-card-v3.jpg").is_file())
 
     def test_card_title_matches_rendered_smart_apostrophe(self):
         title, _ = generate_og.parse_front_matter(

@@ -76,6 +76,26 @@ class Localization(unittest.TestCase):
                     self.assertEqual(switch.select_one('[aria-current="page"]')['href'], route)
                     self.assertIsNone(page.select_one('.masthead .language-switcher'))
 
+    def test_language_pairs_share_the_english_social_image(self):
+        old_fallback = HOST + '/assets/images/og/site-card-v2.jpg'
+        new_fallback = HOST + '/assets/images/og/site-card-v3.jpg'
+        for en, pt in sorted(PAIRS.items()):
+            original = read_page(en, BASELINE).select_one('head meta[property="og:image"]')['content']
+            expected = new_fallback if original == old_fallback else original
+            for route in (en, pt):
+                with self.subTest(route=route):
+                    page = read_page(route)
+                    for selector, content in (
+                        ('meta[property="og:image"]', expected),
+                        ('meta[property="og:image:width"]', '1200'),
+                        ('meta[property="og:image:height"]', '630'),
+                        ('meta[name="twitter:image"]', expected),
+                        ('meta[name="twitter:card"]', 'summary_large_image'),
+                    ):
+                        self.assertEqual([tag['content'] for tag in page.select('head ' + selector)], [content])
+                    self.assertTrue(expected.startswith(HOST + '/'))
+                    self.assertTrue((BUILD / expected.removeprefix(HOST + '/')).is_file())
+
     def test_no_switcher_or_hreflang_on_untranslated_content(self):
         for route in ('/page2/', '/page3/', '/page4/'):
             with self.subTest(route=route):
