@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Site share card</title>
+  <!-- Render at 1200 × 630 with a 3× device scale, then downsample to JPEG. -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+    body {
+      background-color: #e8e8e8;
+      background-image:
+        linear-gradient(#dcdcdc 1px, transparent 1px),
+        linear-gradient(90deg, #dcdcdc 1px, transparent 1px);
+      background-size: 50px 50px;
+      color: #1e1e1e;
+    }
+    main { padding: 100px 130px; }
+    h1 {
+      margin: 0;
+      font: 700 103px/.99 "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: -.055em;
+    }
+    h1 span { display: block; width: max-content; }
+    h1 em { font: italic 400 111px/.99 Georgia, serif; letter-spacing: -.055em; }
+    p {
+      margin: 50px 0 0 4px;
+      color: #434343;
+      font: 26px/1.2 Menlo, Consolas, monospace;
+      letter-spacing: -.035em;
+    }
+    p span { padding: 0 .45em; color: #555; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1><span>Agents, markets,</span><span>and the code</span><span><em>between them.</em></span></h1>
+    <p>Rafael Kovashikawa<span> / </span>kovashikawa.com</p>
+  </main>
+</body>
+</html>
